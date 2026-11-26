@@ -1,0 +1,20 @@
+# EU connected realms collected besides the region-wide commodity market.
+# Ids come from /data/wow/connected-realm/index (namespace dynamic-eu).
+region: eu
+connected_realms:
+  - id: 1403
+    label: Draenor
+  - id: 1305
+    label: Kazzak
+  - id: 3391
+    label: Silvermoon
+  - id: 1084
+    label: Tarren Mill
+  - id: 580
+    label: Blackmoore
+  - id: 1390
+    label: Hyjal
+  - id: 1379
+    label: Zul'jin
+  - id: 1080
+    label: Khadgar
