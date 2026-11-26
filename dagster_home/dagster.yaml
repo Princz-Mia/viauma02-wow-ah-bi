@@ -1,0 +1,32 @@
+storage:
+  postgres:
+    postgres_db:
+      hostname: postgres
+      port: 5432
+      db_name: dagster
+      username: dagster
+      password:
+        env: DAGSTER_PG_PASSWORD
+
+run_coordinator:
+  module: dagster.core.run_coordinator
+  class: QueuedRunCoordinator
+  config:
+    max_concurrent_runs: 3
+    tag_concurrency_limits:
+      # Runs that write the same table group never overlap.
+      - key: wow/writes
+        value:
+          applyLimitPerUniqueValue: true
+        limit: 1
+
+run_launcher:
+  module: dagster.core.launcher
+  class: DefaultRunLauncher
+
+run_retries:
+  enabled: true
+  max_retries: 2
+
+telemetry:
+  enabled: false

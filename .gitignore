@@ -1,0 +1,48 @@
+# Secrets
+.env
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Data (landing zone, archive drop, exports)
+data/
+
+# dbt
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+
+# Dagster
+.dagster_home/
+dagster_home/storage/
+dagster_home/logs/
+dagster_home/history/
+dagster_home/schedules/
+.tmp_dagster_home_*/
+
+# dlt
+.dlt/secrets.toml
+.dlt/.sources
+
+# Great Expectations
+quality/gx/uncommitted/
+
+# Logs
+logs/
+*.log
+
+# Power BI cache / local settings
+powerbi/**/.pbi/localSettings.json
+powerbi/**/.pbi/cache.abf
+*.pbix.bak
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
