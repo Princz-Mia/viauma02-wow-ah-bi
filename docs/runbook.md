@@ -1,0 +1,88 @@
+# Runbook
+
+All commands run from the repository root in PowerShell.
+
+## One-time setup
+
+1. Install Docker Desktop (with "Start Docker Desktop when you sign in"), uv and Power BI Desktop.
+2. Copy `.env.example` to `.env` and fill in the Blizzard API client, the PostgreSQL passwords and, for the
+   archive drop, the SSH host and key of the external collector.
+3. Create the Python environment and start the stack:
+
+```powershell
+uv sync
+```
+
+```powershell
+docker compose up -d --build
+```
+
+The first start creates the databases, roles and layer schemas (`sql/init/`). The raw tables are created by
+the loader on its first run (`sql/raw/`).
+
+| Service | Address |
+|---|---|
+| Dagster UI | http://localhost:3001 |
+| PostgreSQL | `localhost:5436`, database `wow_ah_bi` (roles `loader`, `transformer`, `reporter`) |
+
+## What runs automatically
+
+| Trigger | Job | What it does |
+|---|---|---|
+| Schedule `live_hourly_schedule`, :35 and :55 every hour | `live_ingest` | Fetches the current realm auctions, commodities and WoW Token price (conditional requests), lands them as Parquet, runs GX check #1, loads raw |
+| Sensor `archive_drop_sensor`, every 5 min | `archive_ingest` | Finds hours in `data/archive_drop` that are not landed yet and processes them in 24-hour runs |
+| Schedule `fx_ingest_schedule`, daily 17:00 UTC | `fx_ingest` | Loads ECB EUR→HUF/USD rates (Frankfurter) |
+
+Live and archive runs never overlap (tag `wow/writes`); live runs have priority in the queue.
+The laptop does not have to stay on: when it is off, the archive drop fills the gap on the next pull.
+
+## Pull new archive days
+
+```powershell
+uv run python scripts/pull_archive.py
+```
+
+Read-only on the remote host. It pulls from the newest local day (again, as it may have been partial) up to
+today, verifies every file against the collector's SHA-256 registry and moves them into `data/archive_drop`.
+The sensor picks them up within five minutes. `--since YYYY-MM-DD` pulls from an earlier day.
+
+## Is it working?
+
+```powershell
+docker compose ps
+```
+
+```powershell
+uv run python scripts/dagster_runs.py
+```
+
+Snapshots per source and system in raw:
+
+```powershell
+docker compose exec postgres psql -U postgres -d wow_ah_bi -c "SELECT source_system, count(*), min(snapshot_ts), max(snapshot_ts) FROM raw.snapshots GROUP BY 1"
+```
+
+## Re-process an hour
+
+Landing and raw are idempotent. In the Dagster UI, select the asset and the partition (or range) and
+materialize it again; raw skips snapshots that are already loaded. Past hours are never fetched from the API
+(it only serves the current state): `landing/live_snapshots` refuses partitions older than one hour.
+
+## Code changes
+
+Code is bind-mounted into the containers. After a change:
+
+```powershell
+docker compose restart dagster-code
+```
+
+Restart only when no run is in progress (check the Runs page): runs execute inside `dagster-code`, and an
+interrupted run stays in `STARTED` and blocks the snapshot queue. If that happens, terminate it in the UI
+("Mark as canceled") and materialize its partitions again. Dependency changes need
+`docker compose up -d --build`.
+
+## Tests
+
+```powershell
+uv run pytest
+```
