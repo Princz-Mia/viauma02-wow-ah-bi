@@ -18,10 +18,14 @@ x-dagster: &dagster
     PG_HOST: postgres
     PG_PORT: "5432"
     PG_DATABASE: wow_ah_bi
+    # dlt working files stay inside Docker; finished load packages are deleted.
+    DLT_PIPELINES_DIR: /var/lib/dlt
+    LOAD__DELETE_COMPLETED_JOBS: "true"
   volumes:
     # Bind mounts: code edits need only a restart of dagster-code; data stays on the host.
     - ./:/opt/project
     - /opt/project/.venv
+    - dlt-work:/var/lib/dlt
   depends_on:
     postgres:
       condition: service_healthy
@@ -80,3 +84,4 @@ services:
 
 volumes:
   pg-data:
+  dlt-work:
