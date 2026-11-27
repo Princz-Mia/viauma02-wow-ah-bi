@@ -1,7 +1,8 @@
 {#-
     Weekly reset effect (Q3): price index by hours since the EU weekly reset (Wednesday 04:00 UTC).
     Index = commodity median price in the hour / the item's median over the whole WoW week (reset to reset),
-    averaged over liquid commodities (≥ 20 listings). Only (nearly) complete WoW weeks are used.
+    over liquid commodities (≥ 20 listings); ratios outside 0.5–2 are discarded as outliers. Only (nearly)
+    complete WoW weeks are used.
 -#}
 {% set offset_hours = 2 * 24 + var('weekly_reset_hour_utc') %}
 
@@ -38,13 +39,14 @@ indexed as (
         h.price / w.week_price as price_index
     from hourly h
     join weekly_median w using (item_id, wow_week_start)
-    where w.week_price > 0
+    where w.week_price > 0 and h.price / w.week_price between 0.5 and 2
 )
 
 select
     hours_since_reset,
     hours_since_reset / 24 as days_since_reset,
     avg(price_index) as avg_price_index,
+    avg(price_index) / avg(avg(price_index)) over () as relative_price_index,
     percentile_cont(0.5) within group (order by price_index) as median_price_index,
     count(*) as item_hours,
     count(distinct wow_week_start) as weeks_observed

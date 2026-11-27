@@ -186,9 +186,9 @@ on the ranked table (one row per variant and sell realm: the cheapest realm to b
    to items). Slicer `as_of_date` (latest by default), the three what-if sliders, filter
    `passes_filters = true` (toggle via bookmark "All candidates" / "Filtered").
 4. **Market Timing** — matrix heatmap from `agg_market_timing`: rows `iso_weekday`, columns `hour_key`
-   (label `dim_time_of_day[hour_label]`), values average `avg_price_index` (background color scale: green
-   low = buy, red high = sell); second matrix with `avg_units_sold`. Slicer `market`. Line chart from
-   `agg_reset_effect`: `avg_price_index` by `hours_since_reset`.
+   (label `dim_time_of_day[hour_label]`), values average `relative_price_index` (background color scale:
+   green low = buy, red high = sell); second matrix with `avg_units_sold`. Slicer `market`. Line chart from
+   `agg_reset_effect`: `relative_price_index` by `hours_since_reset`.
 5. **Data Health** — stacked column of live / archive / missing hours by `coverage_date`
    (`ops_source_coverage_daily`), Coverage % card, table of `quality_results` (tool, check, passed) with
    Checks Failed card, table of recent `pipeline_runs`.
