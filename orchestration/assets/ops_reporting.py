@@ -9,7 +9,7 @@ import psycopg2
 from psycopg2.extras import execute_values
 
 from ingestion.settings import get_settings
-from orchestration.assets.transform import dbt_models
+from orchestration.assets.transform import MART_QUALITY_KEY, dbt_models
 
 DDL = """
 CREATE TABLE IF NOT EXISTS ops.pipeline_runs (
@@ -31,8 +31,8 @@ def _ts(value: float | None) -> datetime | None:
 @dg.asset(
     key=dg.AssetKey(["ops", "pipeline_health"]),
     group_name="ops",
-    # Runs after the dbt build, so the latest test results are final.
-    deps=[dbt_models],
+    # Runs after the dbt build and GX check #2, so their latest results are final.
+    deps=[dbt_models, MART_QUALITY_KEY],
     kinds={"postgres"},
     description="Recent Dagster runs and the latest result of every GX check and dbt test, written to ops.",
 )

@@ -40,24 +40,29 @@ def dbt_models(context: dg.AssetExecutionContext, dbt: DbtCliResource):
     yield from dbt.cli(["build"], context=context).stream()
 
 
-@dg.asset_check(
-    asset=dg.AssetKey(["fact_item_daily_sales"]),
-    name="gx_mart_quality",
-    blocking=True,
-    additional_deps=[
-        dg.AssetKey(["ops_snapshot_coverage"]),
-        dg.AssetKey(["fact_gold_value_daily"]),
-        dg.AssetKey(["fact_arbitrage_opportunity"]),
+MART_QUALITY_KEY = dg.AssetKey(["ops", "mart_quality"])
+
+
+@dg.asset(
+    key=MART_QUALITY_KEY,
+    group_name="ops",
+    deps=[dbt_models],
+    kinds={"python"},
+    description="GX check #2 on the freshly built marts: completeness, sales distribution, gold value, arbitrage.",
+    check_specs=[
+        dg.AssetCheckSpec(
+            "gx_mart_quality",
+            asset=MART_QUALITY_KEY,
+            blocking=True,
+            description="Completeness per source and hour, sales distribution shift, gold value, arbitrage share.",
+        )
     ],
-    description="GX check #2: completeness per source and hour, sales distribution shift, gold value, arbitrage.",
 )
-def gx_mart_quality() -> dg.AssetCheckResult:
+def mart_quality():
     outcome = validate_marts(get_settings().pg_url("reporter"))
-    return dg.AssetCheckResult(
+    yield dg.MaterializeResult(metadata={"observed": dg.MetadataValue.json(outcome.observed)})
+    yield dg.AssetCheckResult(
         passed=outcome.success,
         severity=dg.AssetCheckSeverity.ERROR,
-        metadata={
-            "failures": dg.MetadataValue.json(outcome.failures),
-            "observed": dg.MetadataValue.json(outcome.observed),
-        },
+        metadata={"failures": dg.MetadataValue.json(outcome.failures)},
     )

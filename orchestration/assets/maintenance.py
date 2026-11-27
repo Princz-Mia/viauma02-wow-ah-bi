@@ -14,6 +14,17 @@ import psycopg2
 from ingestion import raw
 from ingestion.settings import get_settings
 
+TRANSFORMED_TABLES = (
+    "intermediate.int_realm_listings_hourly",
+    "intermediate.int_commodity_hourly",
+    "intermediate.int_auction_lifecycle",
+    "marts.fact_listing_daily",
+    "marts.fact_item_daily_sales",
+    "marts.fact_auction_lifecycle",
+    "marts.fact_commodity_hourly",
+    "analytics.fact_arbitrage_opportunity",
+)
+
 
 class RetentionConfig(dg.Config):
     retention_days: int = 30
@@ -50,7 +61,7 @@ def _archive_days_before(drop_dir: Path, region: str, cutoff: datetime) -> list[
     group_name="ops",
     deps=[dg.AssetKey(["raw", table]) for table in ("realm_auctions", "commodity_auctions")],
     kinds={"postgres"},
-    description="Drops raw partitions, landing hours and archive files older than the retention window.",
+    description="Drops raw partitions, landing hours and archive files older than the retention window; VACUUM.",
 )
 def raw_retention(context: dg.AssetExecutionContext, config: RetentionConfig) -> dg.MaterializeResult:
     settings = get_settings()
@@ -75,6 +86,15 @@ def raw_retention(context: dg.AssetExecutionContext, config: RetentionConfig) ->
             sizes = dict(cur.fetchall())
     finally:
         conn.close()
+    # Hourly delete+insert leaves dead rows in the incremental dbt tables; their owner vacuums them.
+    transformer = psycopg2.connect(settings.pg_url("transformer"))
+    transformer.autocommit = True
+    try:
+        with transformer.cursor() as cur:
+            for table in TRANSFORMED_TABLES:
+                cur.execute(f"VACUUM (ANALYZE) {table}")
+    finally:
+        transformer.close()
     landing_hours = _hour_dirs_before(settings.landing_dir, cutoff)
     archive_days = _archive_days_before(settings.archive_drop_dir, settings.region, cutoff)
     for path in [*landing_hours, *archive_days]:

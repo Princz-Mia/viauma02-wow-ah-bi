@@ -20,7 +20,7 @@ from orchestration.assets.ingestion import (
 from orchestration.assets.maintenance import raw_retention
 from orchestration.assets.ops_reporting import pipeline_health
 from orchestration.assets.static import blizzard_static
-from orchestration.assets.transform import DBT_PROJECT, dbt_models, gx_mart_quality
+from orchestration.assets.transform import DBT_PROJECT, dbt_models, mart_quality
 from orchestration.partitions import SNAPSHOT_HOURS, hour_partition_key
 from orchestration.resources import BlizzardApiResource
 
@@ -40,7 +40,8 @@ archive_ingest_job = dg.define_asset_job(
     "archive_ingest",
     selection=dg.AssetSelection.assets(ARCHIVE_KEY, *RAW_KEYS),
     partitions_def=SNAPSHOT_HOURS,
-    tags=SNAPSHOT_WRITES,
+    # Archive files are fixed: a retry would only repeat a failed check.
+    tags={**SNAPSHOT_WRITES, "dagster/max_retries": "0"},
     description="Land archive-drop snapshots of the selected hours, validate, load to raw.",
 )
 
@@ -54,8 +55,9 @@ static_job = dg.define_asset_job(
 
 transform_job = dg.define_asset_job(
     "transform",
-    selection=dg.AssetSelection.assets(dbt_models, pipeline_health) | dg.AssetSelection.checks(gx_mart_quality),
-    tags={"wow/writes": "dbt"},
+    selection=dg.AssetSelection.assets(dbt_models, mart_quality, pipeline_health),
+    # No automatic retries: a failed data-quality check does not change by re-running the same build.
+    tags={"wow/writes": "dbt", "dagster/max_retries": "0"},
     description="dbt build (seeds, snapshot, models, tests), then publish pipeline health to ops.",
 )
 
@@ -167,10 +169,10 @@ defs = dg.Definitions(
         fx_rates,
         blizzard_static,
         dbt_models,
+        mart_quality,
         raw_retention,
         pipeline_health,
     ],
-    asset_checks=[gx_mart_quality],
     jobs=[live_ingest_job, archive_ingest_job, fx_job, static_job, transform_job, maintenance_job],
     schedules=[
         live_hourly_schedule,

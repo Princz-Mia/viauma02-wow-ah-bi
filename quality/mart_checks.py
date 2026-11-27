@@ -3,7 +3,8 @@
 Each rule is evaluated by Great Expectations on a small frame produced by a SQL query against the marts:
 
   completeness   every collected source has a snapshot for each of the last 24 complete hours
-  distribution   each realm's estimated daily units sold within ±60 % of its trailing 7-day median
+  distribution   each realm's estimated daily units sold within ±70 % of its trailing 7-day median
+                 (±60 % raised false alarms on the low-population realm, ~270 units/day)
   gold value     the latest HUF per 1,000 gold is present and plausible (1–100 HUF)
   arbitrage      the share of opportunities passing the filters stays below 50 % (a sudden jump signals
                  broken sale-price inputs)
@@ -52,7 +53,7 @@ QUERIES = {
 
 EXPECTATIONS = {
     "coverage_24h": [gxe.ExpectColumnValuesToBeBetween(column="missing_hours", min_value=0, max_value=0)],
-    "sales_shift": [gxe.ExpectColumnValuesToBeBetween(column="ratio", min_value=0.4, max_value=1.6)],
+    "sales_shift": [gxe.ExpectColumnValuesToBeBetween(column="ratio", min_value=0.3, max_value=1.7)],
     "gold_value": [
         gxe.ExpectTableRowCountToEqual(value=1),
         gxe.ExpectColumnValuesToBeBetween(column="huf_per_1000_gold", min_value=1, max_value=100),
