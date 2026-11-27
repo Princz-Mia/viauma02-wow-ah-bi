@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: fact_gold_value_daily
+    description: >
+      Grain: day. Gold per EUR and EUR/HUF/USD per 1,000 gold from the WoW Token (gold price × 20 EUR shop price)
+      and ECB rates. Days without a token observation use the nearest one (is_token_price_estimated).
+    columns:
+      - name: date_key
+        data_tests: [unique, not_null]
+      - name: huf_per_1000_gold
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 0, inclusive: false}
+              config: {where: "huf_per_1000_gold is not null"}
+
+  - name: fact_arbitrage_opportunity
+    description: >
+      Grain: as-of day × item variant × buy realm × sell realm. Liquidity- and risk-adjusted cross-realm
+      opportunities (formula in the model SQL). `passes_filters` applies the thresholds from dbt vars.
+    columns:
+      - name: net_margin_gold
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 0, inclusive: false}
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: ["as_of_date", "item_variant_key", "buy_realm_key", "sell_realm_key"]}
+          config: {where: "as_of_date >= current_date - 2"}
+      - dbt_utils.expression_is_true:
+          arguments: {expression: "buy_realm_key <> sell_realm_key"}
+
+  - name: agg_market_timing
+    description: "Grain: market (commodities or realm) × ISO weekday × hour (UTC). Intraday price index and sales."
+
+  - name: agg_reset_effect
+    description: "Grain: hours since the EU weekly reset (0–167). Commodity price index vs. the WoW-week median."
