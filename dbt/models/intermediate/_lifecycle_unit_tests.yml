@@ -1,0 +1,158 @@
+version: 2
+
+# Lifecycle classification rules (see int_auction_lifecycle.sql). The realm auctions fixture is SQL because
+# the staging model has an array column the YAML fixture format cannot type.
+unit_tests:
+- name: lifecycle_outcome_rules
+  description: 'Three hourly snapshots of one realm. Each auction exercises one classification rule of int_auction_lifecycle (see the model SQL).
+
+    '
+  model: int_auction_lifecycle
+  overrides:
+    macros:
+      is_incremental: false
+  given:
+  - input: ref('stg_blizzard__snapshots')
+    rows:
+    - snapshot_id: s1
+      source_kind: realm
+      snapshot_ts: '2026-11-20 10:23:00+00'
+      load_id: 1
+  - input: ref('int_realm_snapshots')
+    rows:
+    - connected_realm_id: 1
+      snapshot_ts: '2026-11-20 10:23:00+00'
+      next_snapshot_ts: '2026-11-20 11:23:00+00'
+      gap_to_next: 1 hour
+      is_first_snapshot: true
+    - connected_realm_id: 1
+      snapshot_ts: '2026-11-20 11:23:00+00'
+      next_snapshot_ts: '2026-11-20 12:23:00+00'
+      gap_to_next: 1 hour
+      is_first_snapshot: false
+    - connected_realm_id: 1
+      snapshot_ts: '2026-11-20 12:23:00+00'
+      next_snapshot_ts: null
+      gap_to_next: null
+      is_first_snapshot: false
+  - input: ref('int_realm_listings_hourly')
+    rows:
+    - connected_realm_id: 1
+      item_variant_key: d211391fd45932fbe241bb4422c92636
+      snapshot_hour: '2026-11-20 10:00:00+00'
+      min_unit_buyout_gold: 100
+    - connected_realm_id: 1
+      item_variant_key: d211391fd45932fbe241bb4422c92636
+      snapshot_hour: '2026-11-20 11:00:00+00'
+      min_unit_buyout_gold: 100
+    - connected_realm_id: 1
+      item_variant_key: 8913ba775b27100cbb73ade8dd7f07f7
+      snapshot_hour: '2026-11-20 11:00:00+00'
+      min_unit_buyout_gold: 50
+    - connected_realm_id: 1
+      item_variant_key: 8913ba775b27100cbb73ade8dd7f07f7
+      snapshot_hour: '2026-11-20 12:00:00+00'
+      min_unit_buyout_gold: 60
+  - input: ref('stg_blizzard__realm_auctions')
+    rows: 'select 1 as connected_realm_id, 1::bigint as auction_id, timestamptz ''2026-11-20 10:23:00+00'' as snapshot_ts, 900 as item_id, null::text as bonus_lists_json, null::integer as pet_species_id,
+      null::integer as pet_quality_id, null::integer as pet_level, 1 as quantity, 50::numeric as unit_buyout_gold, null::numeric as bid_gold, ''VERY_LONG''::text as time_left
+
+      union all
+
+      select 1 as connected_realm_id, 1::bigint as auction_id, timestamptz ''2026-11-20 11:23:00+00'' as snapshot_ts, 900 as item_id, null::text as bonus_lists_json, null::integer as pet_species_id, null::integer
+      as pet_quality_id, null::integer as pet_level, 1 as quantity, 50::numeric as unit_buyout_gold, null::numeric as bid_gold, ''LONG''::text as time_left
+
+      union all
+
+      select 1 as connected_realm_id, 2::bigint as auction_id, timestamptz ''2026-11-20 10:23:00+00'' as snapshot_ts, 902 as item_id, null::text as bonus_lists_json, null::integer as pet_species_id, null::integer
+      as pet_quality_id, null::integer as pet_level, 1 as quantity, 10::numeric as unit_buyout_gold, null::numeric as bid_gold, ''SHORT''::text as time_left
+
+      union all
+
+      select 1 as connected_realm_id, 3::bigint as auction_id, timestamptz ''2026-11-20 10:23:00+00'' as snapshot_ts, 903 as item_id, null::text as bonus_lists_json, null::integer as pet_species_id, null::integer
+      as pet_quality_id, null::integer as pet_level, 1 as quantity, 10::numeric as unit_buyout_gold, null::numeric as bid_gold, ''LONG''::text as time_left
+
+      union all
+
+      select 1 as connected_realm_id, 3::bigint as auction_id, timestamptz ''2026-11-20 11:23:00+00'' as snapshot_ts, 903 as item_id, null::text as bonus_lists_json, null::integer as pet_species_id, null::integer
+      as pet_quality_id, null::integer as pet_level, 1 as quantity, 10::numeric as unit_buyout_gold, null::numeric as bid_gold, ''MEDIUM''::text as time_left
+
+      union all
+
+      select 1 as connected_realm_id, 4::bigint as auction_id, timestamptz ''2026-11-20 10:23:00+00'' as snapshot_ts, 904 as item_id, null::text as bonus_lists_json, null::integer as pet_species_id, null::integer
+      as pet_quality_id, null::integer as pet_level, 1 as quantity, 10::numeric as unit_buyout_gold, null::numeric as bid_gold, ''MEDIUM''::text as time_left
+
+      union all
+
+      select 1 as connected_realm_id, 4::bigint as auction_id, timestamptz ''2026-11-20 11:23:00+00'' as snapshot_ts, 904 as item_id, null::text as bonus_lists_json, null::integer as pet_species_id, null::integer
+      as pet_quality_id, null::integer as pet_level, 1 as quantity, 10::numeric as unit_buyout_gold, null::numeric as bid_gold, ''MEDIUM''::text as time_left
+
+      union all
+
+      select 1 as connected_realm_id, 5::bigint as auction_id, timestamptz ''2026-11-20 12:23:00+00'' as snapshot_ts, 905 as item_id, null::text as bonus_lists_json, null::integer as pet_species_id, null::integer
+      as pet_quality_id, null::integer as pet_level, 1 as quantity, 10::numeric as unit_buyout_gold, null::numeric as bid_gold, ''VERY_LONG''::text as time_left
+
+      union all
+
+      select 1 as connected_realm_id, 6::bigint as auction_id, timestamptz ''2026-11-20 10:23:00+00'' as snapshot_ts, 901 as item_id, null::text as bonus_lists_json, null::integer as pet_species_id, null::integer
+      as pet_quality_id, null::integer as pet_level, 1 as quantity, 200::numeric as unit_buyout_gold, null::numeric as bid_gold, ''LONG''::text as time_left
+
+      union all
+
+      select 1 as connected_realm_id, 7::bigint as auction_id, timestamptz ''2026-11-20 10:23:00+00'' as snapshot_ts, 901 as item_id, null::text as bonus_lists_json, null::integer as pet_species_id, null::integer
+      as pet_quality_id, null::integer as pet_level, 1 as quantity, 100::numeric as unit_buyout_gold, null::numeric as bid_gold, ''VERY_LONG''::text as time_left
+
+      union all
+
+      select 1 as connected_realm_id, 7::bigint as auction_id, timestamptz ''2026-11-20 11:23:00+00'' as snapshot_ts, 901 as item_id, null::text as bonus_lists_json, null::integer as pet_species_id, null::integer
+      as pet_quality_id, null::integer as pet_level, 1 as quantity, 100::numeric as unit_buyout_gold, null::numeric as bid_gold, ''VERY_LONG''::text as time_left
+
+      union all
+
+      select 1 as connected_realm_id, 7::bigint as auction_id, timestamptz ''2026-11-20 12:23:00+00'' as snapshot_ts, 901 as item_id, null::text as bonus_lists_json, null::integer as pet_species_id, null::integer
+      as pet_quality_id, null::integer as pet_level, 1 as quantity, 100::numeric as unit_buyout_gold, null::numeric as bid_gold, ''VERY_LONG''::text as time_left
+
+      union all
+
+      select 1 as connected_realm_id, 9::bigint as auction_id, timestamptz ''2026-11-20 10:23:00+00'' as snapshot_ts, 909 as item_id, null::text as bonus_lists_json, null::integer as pet_species_id, null::integer
+      as pet_quality_id, null::integer as pet_level, 1 as quantity, 77::numeric as unit_buyout_gold, null::numeric as bid_gold, ''LONG''::text as time_left
+
+      union all
+
+      select 1 as connected_realm_id, 10::bigint as auction_id, timestamptz ''2026-11-20 11:23:00+00'' as snapshot_ts, 909 as item_id, null::text as bonus_lists_json, null::integer as pet_species_id, null::integer
+      as pet_quality_id, null::integer as pet_level, 1 as quantity, 77::numeric as unit_buyout_gold, null::numeric as bid_gold, ''LONG''::text as time_left
+
+      union all
+
+      select 1 as connected_realm_id, 10::bigint as auction_id, timestamptz ''2026-11-20 12:23:00+00'' as snapshot_ts, 909 as item_id, null::text as bonus_lists_json, null::integer as pet_species_id, null::integer
+      as pet_quality_id, null::integer as pet_level, 1 as quantity, 77::numeric as unit_buyout_gold, null::numeric as bid_gold, ''LONG''::text as time_left
+
+      union all
+
+      select 1 as connected_realm_id, 8::bigint as auction_id, timestamptz ''2026-11-20 11:23:00+00'' as snapshot_ts, 908 as item_id, null::text as bonus_lists_json, null::integer as pet_species_id, null::integer
+      as pet_quality_id, null::integer as pet_level, 1 as quantity, 10::numeric as unit_buyout_gold, null::numeric as bid_gold, ''MEDIUM''::text as time_left
+
+      '
+    format: sql
+  expect:
+    rows:
+    - auction_id: 1
+      outcome: likely_sold
+    - auction_id: 2
+      outcome: likely_expired
+    - auction_id: 3
+      outcome: likely_sold
+    - auction_id: 4
+      outcome: likely_expired
+    - auction_id: 5
+      outcome: open
+    - auction_id: 6
+      outcome: likely_cancelled
+    - auction_id: 7
+      outcome: open
+    - auction_id: 8
+      outcome: ambiguous
+    - auction_id: 9
+      outcome: likely_cancelled
+    - auction_id: 10
+      outcome: open

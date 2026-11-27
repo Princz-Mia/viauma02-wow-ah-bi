@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: int_realm_snapshots
+    description: "Grain: one connected-realm snapshot, with previous/next snapshot time and the gap to the next."
+
+  - name: int_auction_lifecycle
+    description: >
+      Grain: one connected-realm auction (accumulating snapshot state). Outcome rules and their bias are
+      documented in the model SQL. An auction can be closed only once (unique key).
+    columns:
+      - name: outcome
+        data_tests:
+          - accepted_values:
+              arguments: {values: ["open", "likely_sold", "likely_cancelled", "likely_expired", "ambiguous"]}
+      - name: outcome_confidence
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 0, max_value: 1}
+              config: {where: "outcome_confidence is not null"}
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: ["connected_realm_id", "auction_id"]}
+
+  - name: int_realm_listings_hourly
+    description: "Grain: connected realm × item variant × hour (latest snapshot of the hour)."
+    columns:
+      - name: listings
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 1}
+              config: {where: "snapshot_hour >= now() - interval '1 day'"}
+      - name: min_unit_buyout_gold
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 0, inclusive: false}
+              config: {where: "snapshot_hour >= now() - interval '1 day' and min_unit_buyout_gold is not null"}
+
+  - name: int_commodity_hourly
+    description: "Grain: commodity item × hour (region). Percentiles are quantity-weighted."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: ["item_id", "snapshot_hour"]}
+          config: {where: "snapshot_hour >= now() - interval '2 days'"}

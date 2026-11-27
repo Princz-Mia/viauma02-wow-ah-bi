@@ -1,0 +1,135 @@
+version: 2
+
+models:
+  # ---------- dimensions ----------
+  - name: dim_date
+    description: "Grain: calendar day. WoW week = reset to reset (EU: Wednesday 04:00 UTC). Mark as date table in Power BI."
+    columns:
+      - name: date_key
+        data_tests: [unique, not_null]
+
+  - name: dim_time_of_day
+    description: "Grain: hour of day (UTC), with CET hour and day part."
+    columns:
+      - name: hour_key
+        data_tests: [unique, not_null]
+
+  - name: dim_realm
+    description: "Grain: collected connected realm."
+    columns:
+      - name: realm_key
+        data_tests: [unique, not_null]
+
+  - name: dim_item
+    description: "Grain: item version (SCD Type 2). Hierarchy item_class → item_subclass → item_name."
+    columns:
+      - name: item_key
+        data_tests: [unique, not_null]
+
+  - name: dim_item_variant
+    description: "Grain: item variant (item id + sorted bonus ids, or battle pet species/quality/level band)."
+    columns:
+      - name: item_variant_key
+        data_tests: [unique, not_null]
+
+  - name: dim_event
+    description: "Grain: game event (patch, holiday, weekly reset)."
+    columns:
+      - name: event_key
+        data_tests: [unique, not_null]
+
+  - name: dim_currency
+    description: "Grain: currency."
+    columns:
+      - name: currency_code
+        data_tests: [unique, not_null]
+
+  # ---------- facts ----------
+  - name: fact_listing_daily
+    description: "Periodic snapshot (daily). Grain: realm × item variant × day. Supply and asking prices."
+    columns:
+      - name: realm_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_realm'), field: realm_key}
+      - name: item_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_item'), field: item_key}
+      - name: date_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: item_variant_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_item_variant'), field: item_variant_key}
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: ["realm_key", "item_variant_key", "date_key"]}
+
+  - name: fact_auction_lifecycle
+    description: >
+      Accumulating snapshot. Grain: one realm auction. Milestones first seen / last seen / closed and the
+      inferred outcome with its confidence.
+    columns:
+      - name: realm_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_realm'), field: realm_key}
+      - name: item_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_item'), field: item_key}
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: ["realm_key", "auction_id"]}
+
+  - name: fact_item_daily_sales
+    description: >
+      Aggregate fact from the lifecycle. Grain: realm × item variant × day of closing. Estimated units sold,
+      turnover, sell-through rate = sold / (sold + expired), average hours to sell.
+    columns:
+      - name: sell_through_rate
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 0, max_value: 1}
+              config: {where: "sell_through_rate is not null"}
+      - name: est_turnover_gold
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 0}
+      - name: item_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_item'), field: item_key}
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: ["realm_key", "item_variant_key", "date_key"]}
+
+  - name: fact_commodity_hourly
+    description: "Periodic snapshot (hourly). Grain: commodity item × hour, region-wide market."
+    columns:
+      - name: min_unit_price_gold
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 0, inclusive: false}
+      - name: item_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_item'), field: item_key}
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: ["item_id", "snapshot_hour"]}
+
+  - name: fact_token_price
+    description: "Periodic snapshot (hourly). Grain: hour. Last observed WoW Token price (gold) in the hour."
+    columns:
+      - name: price_hour
+        data_tests: [unique, not_null]
+
+  - name: fact_fx_rate
+    description: "Periodic snapshot (daily). Grain: day × currency. EUR → currency (ECB)."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: ["date_key", "currency_code"]}
