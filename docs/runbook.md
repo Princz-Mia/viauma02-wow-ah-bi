@@ -111,4 +111,19 @@ uv run pytest
 cd dbt; uv run dbt test; cd ..
 ```
 
-dbt tests include a unit test of the auction lifecycle rules (`test_type:unit`).
+dbt tests include a unit test of the auction lifecycle rules (`test_type:unit`). `uv run pytest` also runs
+the end-to-end integration test (archive files → landing → raw → `dbt build`) in a throwaway database
+`wow_ah_bi_it`; it is skipped when PostgreSQL is not running (`-m "not integration"` skips it explicitly).
+
+## Data-quality demo
+
+```powershell
+uv run python scripts/demo_corrupted_batch.py inject --hour 2026-11-26T19
+```
+
+then materialize partition `2026-11-26-19:00` of job `archive_ingest`: GX check #1 fails and raw is not
+touched. `uv run python scripts/demo_corrupted_batch.py cleanup` and materialize the partition again.
+
+## Findings
+
+`sql/findings.sql` recomputes the headline numbers in `docs/findings.md`.
