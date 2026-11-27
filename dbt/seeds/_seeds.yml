@@ -1,0 +1,31 @@
+version: 2
+
+seeds:
+  - name: game_events
+    description: >
+      Manually maintained game events (S6): patches and holidays with verified dates. Weekly resets are not
+      listed; they are derived (Wednesday 04:00 UTC for EU realms).
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: event_type
+        data_tests:
+          - accepted_values:
+              arguments: {values: ["patch", "season", "holiday"]}
+      - name: start_date
+        data_tests: [not_null]
+
+  - name: token_retail_price
+    description: >
+      WoW Token shop price in real money (S7). EU: 20 EUR since launch (2015-04-21); no change announced since.
+    columns:
+      - name: price
+        data_tests: [not_null]
+
+  - name: realm_labels
+    description: >
+      Display name of each collected connected realm (the realm players know it by). Mirrors the labels in
+      config/realms.yml.
+    columns:
+      - name: connected_realm_id
+        data_tests: [unique, not_null]

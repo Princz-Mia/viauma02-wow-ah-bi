@@ -1,0 +1,14 @@
+wow_ah_bi:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('PG_HOST', '127.0.0.1') }}"
+      port: "{{ env_var('PG_PORT', env_var('POSTGRES_HOST_PORT', '5436')) | int }}"
+      user: transformer
+      password: "{{ env_var('TRANSFORMER_PG_PASSWORD') }}"
+      dbname: "{{ env_var('PG_DATABASE', 'wow_ah_bi') }}"
+      schema: staging
+      threads: 4
+      keepalives_idle: 60
+      connect_timeout: 15

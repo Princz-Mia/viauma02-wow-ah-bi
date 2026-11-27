@@ -1,0 +1,111 @@
+version: 2
+
+models:
+  - name: stg_blizzard__realm_auctions
+    description: >
+      Grain: one auction per connected-realm snapshot. Prices in gold. `item_variant_key` = md5 of item id,
+      sorted bonus ids, pet species, pet quality and pet level band (1–24 / 25): the same item id with different
+      bonus ids is a different product (item level, sockets, tertiary stats). Player-dependent `modifiers`
+      (e.g. crafting stats, player level) are not part of the key.
+    columns:
+      - name: snapshot_id
+        data_tests:
+          - not_null:
+              config: {where: "snapshot_ts >= now() - interval '1 day'"}
+      - name: auction_id
+        data_tests:
+          - not_null:
+              config: {where: "snapshot_ts >= now() - interval '1 day'"}
+      - name: item_variant_key
+        data_tests:
+          - not_null:
+              config: {where: "snapshot_ts >= now() - interval '1 day'"}
+      - name: quantity
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 1}
+              config: {where: "snapshot_ts >= now() - interval '1 day'"}
+      - name: unit_buyout_gold
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 0, inclusive: false}
+              config: {where: "unit_buyout_gold is not null and snapshot_ts >= now() - interval '1 day'"}
+      - name: time_left
+        data_tests:
+          - accepted_values:
+              arguments: {values: ["SHORT", "MEDIUM", "LONG", "VERY_LONG"]}
+              config: {where: "snapshot_ts >= now() - interval '1 day'"}
+      - name: connected_realm_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_blizzard__connected_realms'), field: connected_realm_id}
+              config: {where: "snapshot_ts >= now() - interval '1 day'"}
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: ["snapshot_id", "auction_id"]}
+          config: {where: "snapshot_ts >= now() - interval '1 day'"}
+
+  - name: stg_blizzard__commodity_auctions
+    description: "Grain: one commodity auction per region snapshot. `unit_price_gold` per unit."
+    columns:
+      - name: unit_price_gold
+        data_tests:
+          - not_null:
+              config: {where: "snapshot_ts >= now() - interval '1 day'"}
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 0, inclusive: false}
+              config: {where: "snapshot_ts >= now() - interval '1 day'"}
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: ["snapshot_id", "auction_id"]}
+          config: {where: "snapshot_ts >= now() - interval '1 day'"}
+
+  - name: stg_blizzard__token_price
+    description: "Grain: one WoW Token index update (EU). Price in gold."
+    columns:
+      - name: snapshot_id
+        data_tests: [unique, not_null]
+      - name: token_price_gold
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 10000, max_value: 10000000}
+
+  - name: stg_blizzard__snapshots
+    description: "Grain: one loaded Blizzard snapshot (source + Last-Modified)."
+    columns:
+      - name: snapshot_id
+        data_tests: [unique, not_null]
+      - name: row_count
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 1}
+
+  - name: stg_frankfurter__fx_rates
+    description: "Grain: calendar day × quote currency (EUR base); non-business days carry the last ECB rate."
+    columns:
+      - name: rate
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 0, inclusive: false}
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: ["rate_date", "base_currency", "quote_currency"]}
+
+  - name: stg_blizzard__connected_realms
+    description: "Grain: one collected connected realm."
+    columns:
+      - name: connected_realm_id
+        data_tests: [unique, not_null]
+
+  - name: stg_blizzard__items
+    description: "Grain: one item id (latest fetch)."
+    columns:
+      - name: item_id
+        data_tests: [unique, not_null]
+
+  - name: stg_blizzard__item_subclasses
+    description: "Grain: item class × subclass."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: ["item_class_id", "item_subclass_id"]}

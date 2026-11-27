@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: ops_snapshot_coverage
+    description: >
+      Grain: hour × auction source since the first snapshot. `coverage_status` is live, archive (only the
+      archive drop has it) or missing.
+    columns:
+      - name: coverage_status
+        data_tests:
+          - accepted_values:
+              arguments: {values: ["live", "archive", "missing"]}
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: ["snapshot_hour", "source"]}
+
+  - name: ops_source_coverage_daily
+    description: "Grain: day × auction source. Hours captured live / archive / missing and coverage %."

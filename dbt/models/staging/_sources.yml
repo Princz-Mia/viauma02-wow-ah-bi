@@ -1,0 +1,38 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Raw layer loaded by dlt (schema `raw`). Snapshot tables are partitioned by UTC day of snapshot time.
+    schema: raw
+    tables:
+      - name: realm_auctions
+        description: One row per auction per connected-realm snapshot (S1, live or archive copy).
+        meta: {dagster: {asset_key: ["raw", "realm_auctions"]}}
+      - name: commodity_auctions
+        description: One row per commodity auction per region snapshot (S2).
+        meta: {dagster: {asset_key: ["raw", "commodity_auctions"]}}
+      - name: token_price
+        description: WoW Token price per token index update (S3).
+        meta: {dagster: {asset_key: ["raw", "token_price"]}}
+      - name: snapshots
+        description: Registry of loaded snapshots (one row per snapshot) with provenance and row count.
+        meta: {dagster: {asset_key: ["raw", "snapshots"]}}
+        columns:
+          - name: snapshot_id
+            data_tests: [unique, not_null]
+          - name: source_system
+            data_tests:
+              - accepted_values:
+                  arguments: {values: ["live", "archive"]}
+      - name: fx_rates
+        description: ECB reference rates from Frankfurter (S5), business days only.
+        meta: {dagster: {asset_key: ["raw", "fx_rates"]}}
+      - name: connected_realms
+        description: Member realms of each collected connected realm (S4).
+        meta: {dagster: {asset_key: ["raw", "connected_realms"]}}
+      - name: item_subclasses
+        description: Item class / subclass hierarchy (S4).
+        meta: {dagster: {asset_key: ["raw", "item_subclasses"]}}
+      - name: items
+        description: Item details for every item id seen on the auction house (S4, incremental).
+        meta: {dagster: {asset_key: ["raw", "items"]}}

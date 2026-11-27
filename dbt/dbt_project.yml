@@ -1,0 +1,67 @@
+name: wow_ah_bi
+version: "1.0.0"
+config-version: 2
+profile: wow_ah_bi
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: target
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # Weekly reset for EU realms: Wednesday 04:00 UTC (05:00 CET). Used by dim_date / timing analysis.
+  weekly_reset_dow: 3
+  weekly_reset_hour_utc: 4
+  copper_per_gold: 10000
+  unknown_item_key: unknown
+  # Incremental windows (hours recomputed per run)
+  lifecycle_window_hours: 72
+  listing_window_hours: 3
+  # Lifecycle: a new listing within this fraction below a vanished one counts as its repost
+  repost_price_tolerance: 0.01
+  # Arbitrage (Q1): AH cut and opportunity filters
+  ah_cut: 0.05
+  arbitrage_liquidity_cap: 5
+  arbitrage_min_margin_gold: 100
+  arbitrage_min_margin_pct: 0.10
+  arbitrage_min_liquidity: 0.5
+  arbitrage_max_days_to_sell: 7
+  arbitrage_min_sales: 3
+
+models:
+  wow_ah_bi:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: table
+    marts:
+      +schema: marts
+      +materialized: table
+    analytics:
+      +schema: analytics
+      +materialized: table
+    ops:
+      +schema: ops
+      +materialized: view
+
+seeds:
+  wow_ah_bi:
+    +schema: staging
+    game_events:
+      +column_types:
+        start_date: date
+        end_date: date
+    token_retail_price:
+      +column_types:
+        valid_from: date
+        valid_to: date
+        price: numeric(10, 2)
+
+snapshots:
+  wow_ah_bi:
+    +target_schema: snapshots
