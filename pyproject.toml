@@ -42,3 +42,4 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["integration: end-to-end test against the Docker PostgreSQL (skipped when unreachable)"]
