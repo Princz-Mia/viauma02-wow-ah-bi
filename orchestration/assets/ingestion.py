@@ -130,9 +130,7 @@ def archive_snapshots(context: dg.AssetExecutionContext):
                 snapshots.append(archive.read_snapshot(archive_file, registry))
             except archive.ChecksumMismatch as exc:
                 failures.append(str(exc))
-        result = landing.write_snapshots(
-            snapshots, settings.landing_dir, settings.pipelines_dir, source_system=ARCHIVE
-        )
+        result = landing.write_snapshots(snapshots, settings.landing_dir, settings.pipelines_dir, source_system=ARCHIVE)
         snapshots_total += result.snapshots
         for table, count in result.rows.items():
             rows[table] += count

@@ -18,6 +18,8 @@ REVOKE ALL ON DATABASE wow_ah_bi FROM PUBLIC;
 GRANT CONNECT ON DATABASE wow_ah_bi TO loader, transformer, reporter;
 -- dlt creates helper schemas (e.g. raw_staging) next to its dataset.
 GRANT CREATE ON DATABASE wow_ah_bi TO loader;
+-- dbt snapshots and merges use temporary tables.
+GRANT TEMPORARY ON DATABASE wow_ah_bi TO loader, transformer;
 
 -- Layers written by the loader (dlt) and pipeline metadata.
 CREATE SCHEMA raw AUTHORIZATION loader;

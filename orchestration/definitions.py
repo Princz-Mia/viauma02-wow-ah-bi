@@ -3,6 +3,7 @@
 from datetime import UTC, datetime, timedelta
 
 import dagster as dg
+from dagster_dbt import DbtCliResource
 from dagster_dlt import DagsterDltResource
 
 from ingestion.archive import available_hours
@@ -16,6 +17,10 @@ from orchestration.assets.ingestion import (
     live_snapshots,
     raw_snapshots,
 )
+from orchestration.assets.maintenance import raw_retention
+from orchestration.assets.ops_reporting import pipeline_health
+from orchestration.assets.static import blizzard_static
+from orchestration.assets.transform import DBT_PROJECT, dbt_models, gx_mart_quality
 from orchestration.partitions import SNAPSHOT_HOURS, hour_partition_key
 from orchestration.resources import BlizzardApiResource
 
@@ -40,6 +45,48 @@ archive_ingest_job = dg.define_asset_job(
 )
 
 fx_job = dg.define_asset_job("fx_ingest", selection=dg.AssetSelection.assets(fx_rates))
+
+static_job = dg.define_asset_job(
+    "static_ingest",
+    selection=dg.AssetSelection.assets(blizzard_static),
+    description="Realms, item classes and items seen on the auction house (incremental).",
+)
+
+transform_job = dg.define_asset_job(
+    "transform",
+    selection=dg.AssetSelection.assets(dbt_models, pipeline_health) | dg.AssetSelection.checks(gx_mart_quality),
+    tags={"wow/writes": "dbt"},
+    description="dbt build (seeds, snapshot, models, tests), then publish pipeline health to ops.",
+)
+
+maintenance_job = dg.define_asset_job(
+    "maintenance",
+    selection=dg.AssetSelection.assets(raw_retention),
+    tags=SNAPSHOT_WRITES,
+    description="Raw retention (30 days) and table upkeep.",
+)
+
+maintenance_daily_schedule = dg.ScheduleDefinition(
+    job=maintenance_job,
+    cron_schedule="30 3 * * *",
+    execution_timezone="UTC",
+    default_status=dg.DefaultScheduleStatus.RUNNING,
+)
+
+static_hourly_schedule = dg.ScheduleDefinition(
+    job=static_job,
+    cron_schedule="5 * * * *",
+    execution_timezone="UTC",
+    default_status=dg.DefaultScheduleStatus.RUNNING,
+    description="New item ids appear constantly; each run fetches at most 6,000 items.",
+)
+
+transform_hourly_schedule = dg.ScheduleDefinition(
+    job=transform_job,
+    cron_schedule="15 * * * *",
+    execution_timezone="UTC",
+    default_status=dg.DefaultScheduleStatus.RUNNING,
+)
 
 
 @dg.schedule(
@@ -113,9 +160,25 @@ def archive_drop_sensor(context: dg.SensorEvaluationContext):
 
 
 defs = dg.Definitions(
-    assets=[archive_snapshots, live_snapshots, raw_snapshots, fx_rates],
-    jobs=[live_ingest_job, archive_ingest_job, fx_job],
-    schedules=[live_hourly_schedule, fx_daily_schedule],
+    assets=[
+        archive_snapshots,
+        live_snapshots,
+        raw_snapshots,
+        fx_rates,
+        blizzard_static,
+        dbt_models,
+        raw_retention,
+        pipeline_health,
+    ],
+    asset_checks=[gx_mart_quality],
+    jobs=[live_ingest_job, archive_ingest_job, fx_job, static_job, transform_job, maintenance_job],
+    schedules=[
+        live_hourly_schedule,
+        fx_daily_schedule,
+        static_hourly_schedule,
+        transform_hourly_schedule,
+        maintenance_daily_schedule,
+    ],
     sensors=[archive_drop_sensor],
     resources={
         "blizzard": BlizzardApiResource(
@@ -123,5 +186,6 @@ defs = dg.Definitions(
             client_secret=dg.EnvVar("BLIZZARD_CLIENT_SECRET"),
         ),
         "dlt": DagsterDltResource(),
+        "dbt": DbtCliResource(project_dir=DBT_PROJECT),
     },
 )
