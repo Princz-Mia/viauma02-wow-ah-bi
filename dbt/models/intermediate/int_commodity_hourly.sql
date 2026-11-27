@@ -28,19 +28,19 @@ hour_snapshots as (
 
 listings as (
     select
-        h.snapshot_hour,
+        date_trunc('hour', c.snapshot_ts) as snapshot_hour,
         c.item_id,
         c.quantity,
         c.unit_price_gold,
         sum(c.quantity) over (
-            partition by h.snapshot_hour, c.item_id
+            partition by date_trunc('hour', c.snapshot_ts), c.item_id
             order by c.unit_price_gold, c.auction_id
             rows between unbounded preceding and current row
         ) as cumulative_quantity,
-        sum(c.quantity) over (partition by h.snapshot_hour, c.item_id) as item_quantity
+        sum(c.quantity) over (partition by date_trunc('hour', c.snapshot_ts), c.item_id) as item_quantity
     from {{ ref('stg_blizzard__commodity_auctions') }} c
-    join hour_snapshots h on h.snapshot_id = c.snapshot_id and h.snapshot_ts = c.snapshot_ts
-    where c.snapshot_ts >= {{ window_start }}
+    where c.snapshot_id in (select snapshot_id from hour_snapshots)
+      and c.snapshot_ts >= {{ window_start }}
 )
 
 select

@@ -11,6 +11,11 @@ macro-paths: ["macros"]
 target-path: target
 clean-targets: ["target", "dbt_packages"]
 
+dispatch:
+  # Project macros override dbt's own (see macros/delete_insert_analyze.sql)
+  - macro_namespace: dbt
+    search_order: ["wow_ah_bi", "dbt"]
+
 vars:
   # Weekly reset for EU realms: Wednesday 04:00 UTC (05:00 CET). Used by dim_date / timing analysis.
   weekly_reset_dow: 3

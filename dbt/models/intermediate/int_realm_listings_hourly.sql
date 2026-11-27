@@ -35,7 +35,7 @@ hour_snapshots as (
 listings as (
     select
         a.connected_realm_id,
-        h.snapshot_hour,
+        date_trunc('hour', a.snapshot_ts) as snapshot_hour,
         a.auction_id,
         a.item_id,
         coalesce(a.bonus_lists_json, '') as bonus_lists_json,
@@ -46,10 +46,9 @@ listings as (
         a.unit_buyout_gold,
         a.buyout_gold
     from {{ ref('stg_blizzard__realm_auctions') }} a
-    join hour_snapshots h
-        on h.snapshot_id = a.snapshot_id
-       and h.snapshot_ts = a.snapshot_ts
-    where a.snapshot_ts >= {{ window_start }}
+    -- A semi-join: a join to the calendar view made PostgreSQL rescan the auctions per snapshot (80x slower).
+    where a.snapshot_id in (select snapshot_id from hour_snapshots)
+      and a.snapshot_ts >= {{ window_start }}
 ),
 
 bonus_variants as (
