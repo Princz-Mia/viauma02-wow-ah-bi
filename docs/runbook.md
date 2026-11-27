@@ -32,6 +32,9 @@ the loader on its first run (`sql/raw/`).
 | Schedule `live_hourly_schedule`, :35 and :55 every hour | `live_ingest` | Fetches the current realm auctions, commodities and WoW Token price (conditional requests), lands them as Parquet, runs GX check #1, loads raw |
 | Sensor `archive_drop_sensor`, every 5 min | `archive_ingest` | Finds hours in `data/archive_drop` that are not landed yet and processes them in 24-hour runs |
 | Schedule `fx_ingest_schedule`, daily 17:00 UTC | `fx_ingest` | Loads ECB EUR→HUF/USD rates (Frankfurter) |
+| Schedule, hourly at :05 | `static_ingest` | Realms, item classes and up to 6,000 new or stale items |
+| Schedule, hourly at :15 | `transform` | `dbt build` (seeds, item snapshot, models, tests), GX check #2 on the marts, pipeline health → `ops` |
+| Schedule, daily 03:30 UTC | `maintenance` | Drops raw partitions, landing hours and archive files older than 30 days; VACUUM / ANALYZE |
 
 Live and archive runs never overlap (tag `wow/writes`); live runs have priority in the queue.
 The laptop does not have to stay on: when it is off, the archive drop fills the gap on the next pull.
@@ -81,8 +84,31 @@ interrupted run stays in `STARTED` and blocks the snapshot queue. If that happen
 ("Mark as canceled") and materialize its partitions again. Dependency changes need
 `docker compose up -d --build`.
 
+## Rebuild the transformations from scratch
+
+Incremental models recompute their recent window and any late-arriving hours on every run. A full rebuild
+(about 25 minutes for three weeks of history) is needed only after a change to a model's logic:
+
+```powershell
+cd dbt; uv run dbt build --full-refresh; cd ..
+```
+
+## Demo safety net
+
+```powershell
+.\scripts\export-demo-db.ps1
+```
+
+saves the reporting schemas to `data\exports`; `.\scripts\demo-reset.ps1` restores the newest export.
+
 ## Tests
 
 ```powershell
 uv run pytest
 ```
+
+```powershell
+cd dbt; uv run dbt test; cd ..
+```
+
+dbt tests include a unit test of the auction lifecycle rules (`test_type:unit`).
