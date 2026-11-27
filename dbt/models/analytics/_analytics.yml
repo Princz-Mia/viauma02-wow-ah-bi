@@ -35,3 +35,8 @@ models:
 
   - name: agg_reset_effect
     description: "Grain: hours since the EU weekly reset (0–167). Commodity price index vs. the WoW-week median."
+
+  - name: rpt_arbitrage
+    description: >
+      Power BI view of fact_arbitrage_opportunity: last 14 days, cheapest buy realm per route, real sale price,
+      at least 3 observed sales in 7 days.

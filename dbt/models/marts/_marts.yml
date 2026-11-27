@@ -133,3 +133,11 @@ models:
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments: {combination_of_columns: ["date_key", "currency_code"]}
+
+  # ---------- Power BI views ----------
+  - name: rpt_listing_daily
+    description: "Power BI view of fact_listing_daily: report columns only, variants that sold at least once."
+  - name: rpt_item_daily_sales
+    description: "Power BI view of fact_item_daily_sales: report columns only."
+  - name: rpt_commodity_daily
+    description: "Power BI view: commodity item × day aggregated from fact_commodity_hourly."
