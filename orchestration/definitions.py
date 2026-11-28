@@ -23,6 +23,7 @@ from orchestration.assets.static import blizzard_static
 from orchestration.assets.transform import DBT_PROJECT, dbt_models, mart_quality
 from orchestration.partitions import SNAPSHOT_HOURS, hour_partition_key
 from orchestration.resources import BlizzardApiResource
+from orchestration.stuck_runs import stuck_run_sensor
 
 # Runs that write landing/raw snapshot tables never overlap (tag concurrency limit in dagster.yaml).
 SNAPSHOT_WRITES = {"wow/writes": "snapshots"}
@@ -181,7 +182,7 @@ defs = dg.Definitions(
         transform_hourly_schedule,
         maintenance_daily_schedule,
     ],
-    sensors=[archive_drop_sensor],
+    sensors=[archive_drop_sensor, stuck_run_sensor],
     resources={
         "blizzard": BlizzardApiResource(
             client_id=dg.EnvVar("BLIZZARD_CLIENT_ID"),
