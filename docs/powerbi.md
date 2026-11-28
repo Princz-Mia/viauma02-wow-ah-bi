@@ -88,7 +88,7 @@ Hierarchies: `marts dim_item_variant` **Item hierarchy** = `item_class` → `ite
 
 ## 5. Measures (DAX)
 
-Create a table `Measures` (Home → Enter data, name it `Measures`, Load). Then select it, click
+Create a table `_Measures` (Home → Enter data, name it `_Measures` — `Measures` itself is a reserved name —, Load). Then select it, click
 **New measure**, clear the formula bar (**Ctrl+A**) and paste one measure at a time — the whole line including
 its name, e.g. `Min Buyout = MIN ( … )`. Once the table holds a measure, delete its empty column.
 
@@ -127,18 +127,34 @@ SUMX (
 )
 
 Turnover 7d MA =
+IF (
+    NOT ISBLANK ( [Est. Turnover (gold)] ),  -- no average past the last day with data
+    AVERAGEX (
+        DATESINPERIOD ( 'marts dim_date'[calendar_date], MAX ( 'marts dim_date'[calendar_date] ), -7, DAY ),
+        [Est. Turnover (gold)]
+    )
+)
+
+Active Listings (avg/day) =
 AVERAGEX (
-    DATESINPERIOD ( 'marts dim_date'[calendar_date], MAX ( 'marts dim_date'[calendar_date] ), -7, DAY ),
-    [Est. Turnover (gold)]
+    VALUES ( 'marts dim_date'[date_key] ),
+    CALCULATE ( SUM ( 'marts rpt_listing_daily'[avg_listings] ) )
 )
 
 Turnover DoD % =
+-- blank when the previous day lies outside the selected dates (e.g. the partial first collection day)
+VAR currentDate = MAX ( 'marts dim_date'[calendar_date] )
+VAR firstSelected = CALCULATE ( MIN ( 'marts dim_date'[calendar_date] ), ALLSELECTED ( 'marts dim_date' ) )
 VAR prev = CALCULATE ( [Est. Turnover (gold)], DATEADD ( 'marts dim_date'[calendar_date], -1, DAY ) )
-RETURN DIVIDE ( [Est. Turnover (gold)] - prev, prev )
+RETURN
+    IF ( currentDate - 1 >= firstSelected, DIVIDE ( [Est. Turnover (gold)] - prev, prev ) )
 
 Turnover WoW % =
+VAR currentDate = MAX ( 'marts dim_date'[calendar_date] )
+VAR firstSelected = CALCULATE ( MIN ( 'marts dim_date'[calendar_date] ), ALLSELECTED ( 'marts dim_date' ) )
 VAR prev = CALCULATE ( [Est. Turnover (gold)], DATEADD ( 'marts dim_date'[calendar_date], -7, DAY ) )
-RETURN DIVIDE ( [Est. Turnover (gold)] - prev, prev )
+RETURN
+    IF ( currentDate - 7 >= firstSelected, DIVIDE ( [Est. Turnover (gold)] - prev, prev ) )
 
 Price Index vs 7d =
 DIVIDE (
@@ -168,20 +184,41 @@ DIVIDE (
     SUM ( 'ops ops_source_coverage_daily'[expected_hours] )
 )
 
-Checks Failed = CALCULATE ( COUNTROWS ( 'ops quality_results' ), 'ops quality_results'[passed] = FALSE () )
+Checks Failed =
+COALESCE ( CALCULATE ( COUNTROWS ( 'ops quality_results' ), 'ops quality_results'[passed] = FALSE () ), 0 )
+
+Check Status Color =  -- background of the passed column: Conditional formatting → Field value
+IF ( SELECTEDVALUE ( 'ops quality_results'[passed] ), "#C8E6C9", "#FFCDD2" )
 
 Commodity Median Price = AVERAGE ( 'marts rpt_commodity_daily'[avg_median_unit_price_gold] )
 
 Commodity Min Price = MIN ( 'marts rpt_commodity_daily'[min_unit_price_gold] )
 ```
 
-What-if parameters (Modeling → New parameter → Numeric range):
+What-if parameters (Modeling → New parameter → Numeric range), then replace each parameter table's formula
+with a short list of round values and show it as a **Dropdown** slicer with **Single select** (the *Single value*
+slider style rendered without a visible value):
 
-| Parameter | Range | Default |
-|---|---|---|
-| `Min Margin` (gold) | 0 – 10,000, step 50 | 100 |
-| `Min Liquidity` (units/day) | 0 – 20, step 0.5 | 0.5 |
-| `Budget` (gold) | 0 – 1,000,000, step 1,000 | 100,000 |
+```DAX
+Min Margin = GENERATESERIES ( 0, 5000, 250 )
+
+Min Liquidity = GENERATESERIES ( 0, 5, 0.5 )
+
+Budget =
+SELECTCOLUMNS (
+    { 10000, 50000, 100000, 250000, 500000, 1000000, 5000000 },
+    "Budget", [Value]
+)
+
+Min Margin Value = SELECTEDVALUE ( 'Min Margin'[Min Margin], 100 )
+
+Min Liquidity Value = SELECTEDVALUE ( 'Min Liquidity'[Min Liquidity], 0.5 )
+
+Budget Value = SELECTEDVALUE ( 'Budget'[Budget], 100000 )
+```
+
+Check that the `Min Liquidity` column and the `Min Liquidity Value` measure are *Decimal number* (Column tools /
+Measure tools); if they come out as text, every comparison in `Opportunity Visible` fails and the table is empty.
 
 ```DAX
 Opportunity Visible =
@@ -193,15 +230,30 @@ IF (
 )
 ```
 
-Use `Opportunity Visible = 1` as a visual-level filter on the arbitrage visuals. `analytics rpt_arbitrage` already
+```DAX
+Visible Opportunities =
+COUNTROWS (
+    FILTER (
+        'analytics rpt_arbitrage',
+        'analytics rpt_arbitrage'[net_margin_gold] >= [Min Margin Value]
+            && 'analytics rpt_arbitrage'[liquidity_units_per_day] >= [Min Liquidity Value]
+            && 'analytics rpt_arbitrage'[buy_price_gold] <= [Budget Value]
+    )
+)
+```
+
+Use `Opportunity Visible = 1` as a visual-level filter on the ranked **table** (one row per route), and
+`Visible Opportunities` as the value of the buy × sell **matrix** (a cell aggregates many routes, so a row filter
+would hide whole realms). `analytics rpt_arbitrage` already
 holds one row per variant and sell realm: the cheapest realm to buy from.
 
 ## 6. Pages
 
 1. **Market Overview** (KPI dashboard) — cards: Token Price (gold), HUF per 1000 Gold, Est. Turnover
-   (gold), Active Listings, Data Freshness (h). Line chart: Est. Turnover (gold) and Turnover 7d MA by
-   `calendar_date`; table with DoD % / WoW %. Slicers: `'marts dim_realm'[realm_name]`, `'marts dim_date'[calendar_date]`
-   (between).
+   (gold), Active Listings (avg/day), Data Freshness (h). Line chart: Est. Turnover (gold) and Turnover 7d MA by
+   `calendar_date`; table with DoD % / WoW % (totals off). Slicers: `'marts dim_realm'[realm_name]` (dropdown),
+   `'marts dim_date'[calendar_date]` (between; from the first full day, 2026-11-08, to yesterday — the first and
+   the current day are partial).
 2. **Item Explorer** — matrix with the item hierarchy (drill-down class → subclass → item → variant) and
    Est. Units Sold, Sell-Through %, Median Ask Price. Combo chart by date: columns Est. Units Sold, lines
    Min Buyout and Median Ask Price. Clicking an item cross-filters the page. Drill-through page
@@ -210,8 +262,8 @@ holds one row per variant and sell realm: the cheapest realm to buy from.
 3. **Cross-Realm Arbitrage** — table: variant_label, Buy Realm, Sell Realm, buy_price_gold,
    sell_price_gold, Net Arbitrage Margin, Net Arbitrage Margin HUF, liquidity, Expected Days to Sell,
    Arbitrage Score (conditional formatting: data bars on margin, color scale on score), sorted by score.
-   Matrix: rows `'Buy Realm'[realm_name]`, columns `'Sell Realm'[realm_name]`, values Opportunities (drill-down
-   to items). Slicer `as_of_date` (latest by default), the three what-if sliders, filter
+   Matrix: rows `'Buy Realm'[realm_name]`, columns `'Sell Realm'[realm_name]`, values Visible Opportunities
+   (drill-down to items). Slicer `as_of_date` (latest by default), the three what-if sliders, filter
    `passes_filters = true` (toggle via bookmark "All candidates" / "Filtered").
 4. **Market Timing** — matrix heatmap from `analytics agg_market_timing`: rows `iso_weekday`, columns `hour_key`
    (label `'marts dim_time_of_day'[hour_label]`), values average `relative_price_index` (background color scale:
