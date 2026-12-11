@@ -1,0 +1,122 @@
+table 'analytics agg_market_timing'
+	lineageTag: 560ffa6b-4189-4ddb-a18e-a682c71bc86d
+
+	column market
+		dataType: string
+		lineageTag: 107cbd6a-27f6-4e45-a4ca-752b5635657c
+		summarizeBy: none
+		sourceColumn: market
+
+		annotation SummarizationSetBy = Automatic
+
+	column realm_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 2677d1c4-f31a-4bc6-92e6-b2adf39266e3
+		summarizeBy: sum
+		sourceColumn: realm_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column iso_weekday
+		dataType: int64
+		formatString: 0
+		lineageTag: b6e19eee-454b-4d06-a012-d080bcf089e3
+		summarizeBy: sum
+		sourceColumn: iso_weekday
+
+		annotation SummarizationSetBy = Automatic
+
+	column hour_key
+		dataType: int64
+		formatString: 0
+		lineageTag: f7df4e7d-85e3-4582-9c3c-a4b1fb3d2bc6
+		summarizeBy: none
+		sourceColumn: hour_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_price_index
+		dataType: double
+		lineageTag: ec26db20-8dde-486d-b754-261f2b23dee8
+		summarizeBy: sum
+		sourceColumn: avg_price_index
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column relative_price_index
+		dataType: double
+		formatString: 0.000
+		lineageTag: d0cbe47c-d3ab-4925-a596-dd24684c857b
+		summarizeBy: sum
+		sourceColumn: relative_price_index
+
+		annotation SummarizationSetBy = Automatic
+
+	column median_price_index
+		dataType: double
+		lineageTag: 4a134fe2-13f6-4e87-be50-53d405ea95d9
+		summarizeBy: sum
+		sourceColumn: median_price_index
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column item_hours
+		dataType: int64
+		formatString: 0
+		lineageTag: 9900ea2e-a4d8-49c9-ab18-42c88069ffc4
+		summarizeBy: sum
+		sourceColumn: item_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column weeks_observed
+		dataType: int64
+		formatString: 0
+		lineageTag: 9d8c56e6-bfdd-40cd-884b-140055ae00cc
+		summarizeBy: sum
+		sourceColumn: weeks_observed
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_units_sold
+		dataType: double
+		lineageTag: 02df5907-83aa-4075-b916-31f738f24f0a
+		summarizeBy: sum
+		sourceColumn: avg_units_sold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_turnover_gold
+		dataType: double
+		lineageTag: 06a21a4c-daaf-4603-957a-70f30303cbba
+		summarizeBy: sum
+		sourceColumn: avg_turnover_gold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Weekday = SWITCH ( [iso_weekday], 1, "1 Hétfő", 2, "2 Kedd", 3, "3 Szerda", 4, "4 Csütörtök", 5, "5 Péntek", 6, "6 Szombat", 7, "7 Vasárnap" )
+		lineageTag: beaf8561-ac5f-4fd6-a7d3-19dfd8d05e75
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'analytics agg_market_timing' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5436", "wow_ah_bi"),
+				    analytics_agg_market_timing = Source{[Schema="analytics",Item="agg_market_timing"]}[Data]
+				in
+				    analytics_agg_market_timing
+
+	annotation PBI_ResultType = Table
+

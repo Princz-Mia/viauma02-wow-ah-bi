@@ -1,0 +1,83 @@
+table 'ops pipeline_runs'
+	lineageTag: c79ed1ca-67de-4df3-acd4-8c427ae253b3
+
+	column run_id
+		dataType: string
+		lineageTag: a3b6c7ff-2102-4f5b-8e85-6fed246eb348
+		summarizeBy: none
+		sourceColumn: run_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column job_name
+		dataType: string
+		lineageTag: 4ed10e0c-2e68-4cd7-896e-2ff2540317f7
+		summarizeBy: none
+		sourceColumn: job_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: 319e6664-03ae-4ff8-adbf-105e681374f5
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column partition
+		dataType: string
+		lineageTag: c02248b9-dad8-466f-9b67-1fdb2b520117
+		summarizeBy: none
+		sourceColumn: partition
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_time
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 6daed0a1-d19a-485b-b91e-a1b7ae7b8a3f
+		summarizeBy: none
+		sourceColumn: start_time
+
+		annotation SummarizationSetBy = Automatic
+
+	column end_time
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 446ef23e-9bfb-4947-8121-15d89d068f62
+		summarizeBy: none
+		sourceColumn: end_time
+
+		annotation SummarizationSetBy = Automatic
+
+	column duration_seconds
+		dataType: double
+		lineageTag: ce4c367f-8dbf-4c2a-af22-3b3c1cf3e2e2
+		summarizeBy: sum
+		sourceColumn: duration_seconds
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column published_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 142e447b-1b88-4226-a3cd-c87040e652eb
+		summarizeBy: none
+		sourceColumn: published_at
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'ops pipeline_runs' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5436", "wow_ah_bi"),
+				    ops_pipeline_runs = Source{[Schema="ops",Item="pipeline_runs"]}[Data]
+				in
+				    ops_pipeline_runs
+
+	annotation PBI_ResultType = Table
+

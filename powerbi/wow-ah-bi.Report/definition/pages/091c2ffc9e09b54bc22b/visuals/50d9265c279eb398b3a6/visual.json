@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "50d9265c279eb398b3a6",
+  "position": {
+    "x": 268,
+    "y": 85,
+    "z": 1000,
+    "height": 110,
+    "width": 236,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "HUF per 1000 Gold"
+                }
+              },
+              "queryRef": "_Measures.HUF per 1000 Gold",
+              "nativeQueryRef": "HUF per 1000 Gold"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

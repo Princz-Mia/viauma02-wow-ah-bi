@@ -1,0 +1,57 @@
+table 'marts dim_time_of_day'
+	lineageTag: ddcb0d2a-b366-4d71-aeb4-a46352aac1c5
+
+	column hour_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 77981c22-be96-4cd3-b261-d050e111543a
+		summarizeBy: none
+		sourceColumn: hour_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column hour_utc
+		dataType: int64
+		formatString: 0
+		lineageTag: b7dd6631-1e30-4969-92ed-c17a175308a0
+		summarizeBy: sum
+		sourceColumn: hour_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	column hour_cet
+		dataType: int64
+		formatString: 0
+		lineageTag: a2ab0d5d-c62f-4c0f-b794-1dc6aefb0bc4
+		summarizeBy: sum
+		sourceColumn: hour_cet
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_part
+		dataType: string
+		lineageTag: 9c992b4c-a1fb-460b-a241-85d24c24edd4
+		summarizeBy: none
+		sourceColumn: day_part
+
+		annotation SummarizationSetBy = Automatic
+
+	column hour_label
+		dataType: string
+		lineageTag: 44715272-bda7-404e-a065-836b159a27d4
+		summarizeBy: none
+		sourceColumn: hour_label
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'marts dim_time_of_day' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5436", "wow_ah_bi"),
+				    marts_dim_time_of_day = Source{[Schema="marts",Item="dim_time_of_day"]}[Data]
+				in
+				    marts_dim_time_of_day
+
+	annotation PBI_ResultType = Table
+

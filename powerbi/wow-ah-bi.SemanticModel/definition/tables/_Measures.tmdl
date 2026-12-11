@@ -1,0 +1,224 @@
+table _Measures
+	lineageTag: 3aea50a1-221a-4748-9f7c-8129b0d3d9e4
+
+	measure 'Min Buyout' = MIN ( 'marts rpt_listing_daily'[min_unit_buyout_gold] )
+		formatString: #,0
+		lineageTag: 61a691e4-f7c9-420f-974d-bf9ddc44f879
+
+	measure 'Active Listings (avg/day)' =
+			
+			AVERAGEX (
+			    VALUES ( 'marts dim_date'[date_key] ),
+			    CALCULATE ( SUM ( 'marts rpt_listing_daily'[avg_listings] ) )
+			)
+		lineageTag: 9a000232-5373-4c98-99ba-3b0898080074
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Median Ask Price' = MEDIAN ( 'marts rpt_listing_daily'[median_unit_buyout_gold] )
+		formatString: #,0
+		lineageTag: 2275da55-fb6a-4115-9b6a-61c27d5c9fd8
+
+	measure 'New Listings' = SUM ( 'marts rpt_listing_daily'[new_listings] )
+		formatString: 0
+		lineageTag: add0958e-bf73-420e-a360-474cc896b305
+
+	measure 'Est. Units Sold' = SUM ( 'marts rpt_item_daily_sales'[est_units_sold] )
+		formatString: #,0
+		lineageTag: dd12853f-eca9-4dcc-a954-7d60094df660
+
+	measure 'Units Expired' = SUM ( 'marts rpt_item_daily_sales'[units_expired] )
+		formatString: 0
+		lineageTag: 429abcf3-a165-4440-b235-6a21c8ddb82f
+
+	measure 'Est. Turnover (gold)' = SUM ( 'marts rpt_item_daily_sales'[est_turnover_gold] )
+		formatString: #,0
+		lineageTag: 3396325d-edae-42a6-b3f2-07bc74077e8a
+
+	measure 'Sell-Through %' =
+			
+			DIVIDE ( [Est. Units Sold], [Est. Units Sold] + [Units Expired] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 726b3654-5dc5-477f-b35f-904751879390
+
+	measure 'Avg Sale Price' = DIVIDE ( [Est. Turnover (gold)], [Est. Units Sold] )
+		lineageTag: b3fb8e42-f209-4b66-9c0b-d75d9a3ab6c0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Hours to Sell' = AVERAGE ( 'marts rpt_item_daily_sales'[avg_hours_to_sell] )
+		lineageTag: 3846ccfe-7050-4da1-bde2-319583370da9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Token Price (gold)' = AVERAGE ( 'marts fact_token_price'[token_price_gold] )
+		formatString: #,0
+		lineageTag: 72f87b68-a62c-4da8-8b59-b97bffc28ff1
+
+	measure 'HUF per 1000 Gold' = AVERAGE ( 'analytics fact_gold_value_daily'[huf_per_1000_gold] )
+		lineageTag: 7e22d74a-f0f7-42d5-b198-53cbcae537e6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'EUR per 1000 Gold' = AVERAGE ( 'analytics fact_gold_value_daily'[eur_per_1000_gold] )
+		lineageTag: 2737122d-aa49-4560-aa01-761238635b7a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Turnover HUF' =
+			
+			SUMX (
+			    VALUES ( 'marts dim_date'[date_key] ),
+			    [Est. Turnover (gold)] * CALCULATE ( AVERAGE ( 'analytics fact_gold_value_daily'[huf_per_gold] ) )
+			)
+		lineageTag: b0712784-a501-4e49-84fa-bd300b7a5de4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Turnover 7d MA' =
+			
+			IF (
+			    NOT ISBLANK ( [Est. Turnover (gold)] ),
+			    AVERAGEX (
+			        DATESINPERIOD ( 'marts dim_date'[calendar_date], MAX ( 'marts dim_date'[calendar_date] ), -7, DAY ),
+			        [Est. Turnover (gold)]
+			    )
+			)
+		lineageTag: b6a05388-044a-496f-a346-3082acd12970
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Turnover DoD %' =
+			
+			VAR currentDate = MAX ( 'marts dim_date'[calendar_date] )
+			VAR firstSelected = CALCULATE ( MIN ( 'marts dim_date'[calendar_date] ), ALLSELECTED ( 'marts dim_date' ) )
+			VAR prev = CALCULATE ( [Est. Turnover (gold)], DATEADD ( 'marts dim_date'[calendar_date], -1, DAY ) )
+			RETURN
+			    IF ( currentDate - 1 >= firstSelected, DIVIDE ( [Est. Turnover (gold)] - prev, prev ) )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: f8100b40-ce41-4007-a150-a680c938d5a2
+
+	measure 'Turnover WoW %' =
+			
+			VAR currentDate = MAX ( 'marts dim_date'[calendar_date] )
+			VAR firstSelected = CALCULATE ( MIN ( 'marts dim_date'[calendar_date] ), ALLSELECTED ( 'marts dim_date' ) )
+			VAR prev = CALCULATE ( [Est. Turnover (gold)], DATEADD ( 'marts dim_date'[calendar_date], -7, DAY ) )
+			RETURN
+			    IF ( currentDate - 7 >= firstSelected, DIVIDE ( [Est. Turnover (gold)] - prev, prev ) )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: a783c6f4-79d9-4438-bdab-e98ee3e735ed
+
+	measure 'Price Index vs 7d' =
+			
+			DIVIDE (
+			    [Median Ask Price],
+			    AVERAGEX (
+			        DATESINPERIOD ( 'marts dim_date'[calendar_date], MAX ( 'marts dim_date'[calendar_date] ), -7, DAY ),
+			        [Median Ask Price]
+			    )
+			)
+		formatString: 0.000
+		lineageTag: 427cc2be-078a-4ea0-b1f1-8406411f25af
+
+	measure 'Net Arbitrage Margin' = SUM ( 'analytics rpt_arbitrage'[net_margin_gold] )
+		formatString: #,0
+		lineageTag: a4ca5597-f25f-4f52-853f-5adf831795ff
+
+	measure 'Net Arbitrage Margin HUF' = SUM ( 'analytics rpt_arbitrage'[net_margin_huf] )
+		lineageTag: f9926a5a-042d-4d0a-a6ae-616c26ce2d2a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Arbitrage Score' = MAX ( 'analytics rpt_arbitrage'[score] )
+		lineageTag: f6587381-c9d1-4f7a-80cc-b8a561e0bdd9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Expected Days to Sell' = AVERAGE ( 'analytics rpt_arbitrage'[expected_days_to_sell] )
+		lineageTag: 337a0ae0-938f-49fe-9ed6-341a8e8b6877
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Opportunities = COUNTROWS ( 'analytics rpt_arbitrage' )
+		formatString: 0
+		lineageTag: 453b97df-6976-4804-8adf-ebd5b95c04fe
+
+	measure 'Data Freshness (h)' =
+			
+			DATEDIFF ( MAX ( 'ops ops_source_coverage_daily'[coverage_date] ), TODAY (), DAY ) * 24
+		formatString: 0
+		lineageTag: aab3f062-48b3-4e6e-bb6f-ca604cd52426
+
+	measure 'Coverage %' =
+			
+			DIVIDE (
+			    SUM ( 'ops ops_source_coverage_daily'[live_hours] ) + SUM ( 'ops ops_source_coverage_daily'[archive_hours] ),
+			    SUM ( 'ops ops_source_coverage_daily'[expected_hours] )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: e5aba508-954a-4286-b50b-4b0687d3f6c8
+
+	measure 'Checks Failed' =
+			
+			COALESCE ( CALCULATE ( COUNTROWS ( 'ops quality_results' ), 'ops quality_results'[passed] = FALSE () ), 0 )
+		formatString: 0
+		lineageTag: 837652cd-a2ac-4e59-97df-bed230259b3d
+
+	measure 'Commodity Median Price' = AVERAGE ( 'marts rpt_commodity_daily'[avg_median_unit_price_gold] )
+		lineageTag: 090260b3-2cfa-4e88-917c-3ac4918e131f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Commodity Min Price' = MIN ( 'marts rpt_commodity_daily'[min_unit_price_gold] )
+		lineageTag: c41e1199-cd27-41e4-ab49-c785eae8d3c0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Opportunity Visible' =
+			
+			IF (
+			    MAX ( 'analytics rpt_arbitrage'[net_margin_gold] ) >= [Min Margin Value]
+			        && MAX ( 'analytics rpt_arbitrage'[liquidity_units_per_day] ) >= [Min Liquidity Value]
+			        && MAX ( 'analytics rpt_arbitrage'[buy_price_gold] ) <= [Budget Value],
+			    1, 0
+			)
+		formatString: 0
+		lineageTag: 936b4691-9bdc-4a93-8b29-49d26289716f
+
+	measure 'Active Listings' = SUM ( 'marts rpt_listing_daily'[avg_listings] )
+		lineageTag: 05d44e1c-0d13-4936-bae5-228f6a1e400c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Visible Opportunities' =
+			
+			COUNTROWS (
+			    FILTER (
+			        'analytics rpt_arbitrage',
+			        'analytics rpt_arbitrage'[net_margin_gold] >= [Min Margin Value]
+			            && 'analytics rpt_arbitrage'[liquidity_units_per_day] >= [Min Liquidity Value]
+			            && 'analytics rpt_arbitrage'[buy_price_gold] <= [Budget Value]
+			    )
+			)
+		formatString: 0
+		lineageTag: a71fbbaa-afce-4f19-8fe8-7cd0615362e5
+
+	measure 'Check Status Color' =
+			
+			IF ( SELECTEDVALUE ( 'ops quality_results'[passed] ), "#C8E6C9", "#FFCDD2" )
+		lineageTag: fe83a1f2-742b-490c-b05e-124fd416bd44
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Load = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Load", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Load"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

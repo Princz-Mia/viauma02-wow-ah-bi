@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "wow-ah-bi"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "dc4e528b-7720-4012-a498-af2e3cc6634d"
+  }
+}

@@ -1,0 +1,79 @@
+table 'marts rpt_listing_daily'
+	lineageTag: b63eaf65-edd0-4819-8c22-416741c48ae6
+
+	column realm_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 02434a74-b560-4aa7-b119-9efd2e57b39f
+		summarizeBy: none
+		sourceColumn: realm_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_variant_key
+		dataType: string
+		lineageTag: 08272871-7a82-4196-abc2-fe8067cc69c1
+		summarizeBy: none
+		sourceColumn: item_variant_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: fd21f5e8-fd40-46bb-b7f6-040adb7391ee
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column min_unit_buyout_gold
+		dataType: double
+		lineageTag: 09c572af-c36a-454d-a282-797af49eb97f
+		summarizeBy: sum
+		sourceColumn: min_unit_buyout_gold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column median_unit_buyout_gold
+		dataType: double
+		lineageTag: 2bf269d1-9193-4976-86c5-c16ec63f24c0
+		summarizeBy: sum
+		sourceColumn: median_unit_buyout_gold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_listings
+		dataType: double
+		lineageTag: 66e6974f-8721-42b8-9b46-552d4dc93fdf
+		summarizeBy: sum
+		sourceColumn: avg_listings
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column new_listings
+		dataType: int64
+		formatString: 0
+		lineageTag: 6817460e-4c5b-40af-9ab0-4549573d04b9
+		summarizeBy: sum
+		sourceColumn: new_listings
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'marts rpt_listing_daily' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5436", "wow_ah_bi"),
+				    marts_rpt_listing_daily = Source{[Schema="marts",Item="rpt_listing_daily"]}[Data]
+				in
+				    marts_rpt_listing_daily
+
+	annotation PBI_ResultType = Table
+

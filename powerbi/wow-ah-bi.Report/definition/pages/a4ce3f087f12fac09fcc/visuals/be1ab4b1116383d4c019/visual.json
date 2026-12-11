@@ -1,0 +1,248 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "be1ab4b1116383d4c019",
+  "position": {
+    "x": 20,
+    "y": 210,
+    "z": 9004,
+    "height": 490,
+    "width": 616,
+    "tabOrder": 9004
+  },
+  "visual": {
+    "visualType": "columnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ops ops_source_coverage_daily"
+                    }
+                  },
+                  "Property": "coverage_date"
+                }
+              },
+              "queryRef": "ops ops_source_coverage_daily.coverage_date",
+              "nativeQueryRef": "coverage_date",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "ops ops_source_coverage_daily"
+                        }
+                      },
+                      "Property": "live_hours"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(ops ops_source_coverage_daily.live_hours)",
+              "nativeQueryRef": "Sum of live_hours"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "ops ops_source_coverage_daily"
+                        }
+                      },
+                      "Property": "archive_hours"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(ops ops_source_coverage_daily.archive_hours)",
+              "nativeQueryRef": "Sum of archive_hours"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "ops ops_source_coverage_daily"
+                        }
+                      },
+                      "Property": "missing_hours"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(ops ops_source_coverage_daily.missing_hours)",
+              "nativeQueryRef": "Sum of missing_hours"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "ops ops_source_coverage_daily"
+                  }
+                },
+                "Property": "coverage_date"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#03D11B'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Sum(ops ops_source_coverage_daily.live_hours)"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#D20E0E'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Sum(ops ops_source_coverage_daily.missing_hours)"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Óránkénti lefedettség naponta (élő / archív / hiányzó)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "e0c4abf8ec66c2d30822",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "ops ops_source_coverage_daily"
+              }
+            },
+            "Property": "coverage_date"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "50f394d226fa901dc56b",
+        "field": {
+          "Aggregation": {
+            "Expression": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "ops ops_source_coverage_daily"
+                  }
+                },
+                "Property": "live_hours"
+              }
+            },
+            "Function": 0
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "a3d192186759e7815b3f",
+        "field": {
+          "Aggregation": {
+            "Expression": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "ops ops_source_coverage_daily"
+                  }
+                },
+                "Property": "archive_hours"
+              }
+            },
+            "Function": 0
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "91825ac376569ae135b9",
+        "field": {
+          "Aggregation": {
+            "Expression": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "ops ops_source_coverage_daily"
+                  }
+                },
+                "Property": "missing_hours"
+              }
+            },
+            "Function": 0
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

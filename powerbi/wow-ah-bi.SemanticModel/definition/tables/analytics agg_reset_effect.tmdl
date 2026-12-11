@@ -1,0 +1,80 @@
+table 'analytics agg_reset_effect'
+	lineageTag: 68f88547-6373-431e-85dd-78a19c611c84
+
+	column hours_since_reset
+		dataType: int64
+		formatString: 0
+		lineageTag: 2be72f85-a409-4133-b629-5597be83fd66
+		summarizeBy: sum
+		sourceColumn: hours_since_reset
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_since_reset
+		dataType: int64
+		formatString: 0
+		lineageTag: e3f6f929-0d2c-4167-bd7e-80256b8d1609
+		summarizeBy: sum
+		sourceColumn: days_since_reset
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_price_index
+		dataType: double
+		lineageTag: f038f551-b852-4578-9e00-bf03eb0c7b09
+		summarizeBy: sum
+		sourceColumn: avg_price_index
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column relative_price_index
+		dataType: double
+		lineageTag: e9f900af-272e-4738-9b2e-72980eed5084
+		summarizeBy: sum
+		sourceColumn: relative_price_index
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column median_price_index
+		dataType: double
+		lineageTag: ca6904ed-aac9-44b9-b8bc-44a24a40e737
+		summarizeBy: sum
+		sourceColumn: median_price_index
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column item_hours
+		dataType: int64
+		formatString: 0
+		lineageTag: d24e4687-c5ab-44a2-a283-b8c8ea65694a
+		summarizeBy: sum
+		sourceColumn: item_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column weeks_observed
+		dataType: int64
+		formatString: 0
+		lineageTag: d880ac8b-6fc3-468e-9582-525afcc0cd06
+		summarizeBy: sum
+		sourceColumn: weeks_observed
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'analytics agg_reset_effect' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5436", "wow_ah_bi"),
+				    analytics_agg_reset_effect = Source{[Schema="analytics",Item="agg_reset_effect"]}[Data]
+				in
+				    analytics_agg_reset_effect
+
+	annotation PBI_ResultType = Table
+

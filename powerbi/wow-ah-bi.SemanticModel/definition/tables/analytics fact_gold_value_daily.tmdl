@@ -1,0 +1,133 @@
+table 'analytics fact_gold_value_daily'
+	lineageTag: fe112577-3eb8-4161-8485-2d892117f7c3
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 5b3bc587-43a8-4446-8548-bb6e45b9ba44
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column calendar_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a499a094-c6e3-426d-afa1-6f945400a13e
+		summarizeBy: none
+		sourceColumn: calendar_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column token_price_gold
+		dataType: double
+		lineageTag: 0aa2b152-c371-4f9a-a9ad-69249ff6e643
+		summarizeBy: sum
+		sourceColumn: token_price_gold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column token_price_eur
+		dataType: double
+		lineageTag: ee9fa236-976f-4137-a0ee-5f9c0a8d3cc7
+		summarizeBy: sum
+		sourceColumn: token_price_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gold_per_eur
+		dataType: double
+		lineageTag: 2edd457b-c6d0-4231-8e47-22c00ceb55ca
+		summarizeBy: sum
+		sourceColumn: gold_per_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column eur_per_1000_gold
+		dataType: double
+		lineageTag: aa0cc520-dfb2-4e6b-9752-1a3b542efffe
+		summarizeBy: sum
+		sourceColumn: eur_per_1000_gold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column huf_per_1000_gold
+		dataType: double
+		lineageTag: 0f06f6de-ea21-4442-9dab-bfcf025bf983
+		summarizeBy: sum
+		sourceColumn: huf_per_1000_gold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column usd_per_1000_gold
+		dataType: double
+		lineageTag: d051febc-816c-4b84-8452-1ae45373aa89
+		summarizeBy: sum
+		sourceColumn: usd_per_1000_gold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column huf_per_gold
+		dataType: double
+		lineageTag: 1d6315b1-318d-4390-b4ee-4baa6f8d3089
+		summarizeBy: sum
+		sourceColumn: huf_per_gold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column eur_huf
+		dataType: double
+		lineageTag: 1cf35e2c-0962-4a18-b1f1-778f7ec2ed1b
+		summarizeBy: sum
+		sourceColumn: eur_huf
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column eur_usd
+		dataType: double
+		lineageTag: e527b21f-9c2d-4f0e-bf74-3d9e7e80baeb
+		summarizeBy: sum
+		sourceColumn: eur_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_token_price_estimated
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 1b163c7d-7b0a-4569-a668-dedb3360ca55
+		summarizeBy: none
+		sourceColumn: is_token_price_estimated
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'analytics fact_gold_value_daily' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5436", "wow_ah_bi"),
+				    analytics_fact_gold_value_daily = Source{[Schema="analytics",Item="fact_gold_value_daily"]}[Data]
+				in
+				    analytics_fact_gold_value_daily
+
+	annotation PBI_ResultType = Table
+

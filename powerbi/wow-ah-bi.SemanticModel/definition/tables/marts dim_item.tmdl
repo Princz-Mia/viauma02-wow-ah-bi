@@ -1,0 +1,212 @@
+table 'marts dim_item'
+	lineageTag: a53641cb-4069-45d7-9602-da5ece191c6a
+
+	column item_key
+		dataType: string
+		lineageTag: 001a15e4-b334-4b3a-9cff-1ac5b969e1a5
+		summarizeBy: none
+		sourceColumn: item_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_id
+		dataType: int64
+		formatString: 0
+		lineageTag: d4dc5522-065e-4708-bf34-a8ce77ea730d
+		summarizeBy: none
+		sourceColumn: item_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_name
+		dataType: string
+		lineageTag: 3e74327c-f4ce-46b1-b3ef-7dde61901ab0
+		summarizeBy: none
+		sourceColumn: item_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column quality
+		dataType: string
+		lineageTag: 0bc1813f-cda0-499e-bb12-99124e7c1750
+		summarizeBy: none
+		sourceColumn: quality
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_level
+		dataType: int64
+		formatString: 0
+		lineageTag: 60ae4bfc-fbcf-4a2f-bc84-6a7a073eb7ef
+		summarizeBy: none
+		sourceColumn: item_level
+
+		annotation SummarizationSetBy = Automatic
+
+	column required_level
+		dataType: int64
+		formatString: 0
+		lineageTag: a1a18010-74d7-4973-804c-25a826d3275a
+		summarizeBy: none
+		sourceColumn: required_level
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_class_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 9f3a6325-2cde-475d-bfdc-c7e5abaac82c
+		summarizeBy: none
+		sourceColumn: item_class_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_class
+		dataType: string
+		lineageTag: ffb2b5de-3ba0-44b2-aa42-e0438c72761c
+		summarizeBy: none
+		sourceColumn: item_class
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_subclass_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 3b76cf35-35a0-4f13-938e-00a7e35601c5
+		summarizeBy: none
+		sourceColumn: item_subclass_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_subclass
+		dataType: string
+		lineageTag: c0f54d92-8bed-407f-a95a-615a2de9b827
+		summarizeBy: none
+		sourceColumn: item_subclass
+
+		annotation SummarizationSetBy = Automatic
+
+	column inventory_type
+		dataType: string
+		lineageTag: f0ad59e7-5a73-4313-98bc-54d32ebf2c71
+		summarizeBy: none
+		sourceColumn: inventory_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column binding
+		dataType: string
+		lineageTag: b5295e3e-54a8-4202-a7fc-7a76824e0028
+		summarizeBy: none
+		sourceColumn: binding
+
+		annotation SummarizationSetBy = Automatic
+
+	column vendor_buy_price_gold
+		dataType: double
+		lineageTag: f2346773-a1d3-43db-9d4b-2c1ad41bbc40
+		summarizeBy: none
+		sourceColumn: vendor_buy_price_gold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column vendor_sell_price_gold
+		dataType: double
+		lineageTag: de0636f7-1d6c-45ff-b02d-e422b22338e6
+		summarizeBy: none
+		sourceColumn: vendor_sell_price_gold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_stackable
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 48ef490f-a0ff-4ede-bb2f-06e68aaea4d9
+		summarizeBy: none
+		sourceColumn: is_stackable
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_equippable
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 9be6bb8b-7472-4b2e-b4f1-54b297637505
+		summarizeBy: none
+		sourceColumn: is_equippable
+
+		annotation SummarizationSetBy = Automatic
+
+	column icon_url
+		dataType: string
+		lineageTag: e1f57341-2e8c-4998-b988-07861ba34e5e
+		summarizeBy: none
+		sourceColumn: icon_url
+
+		annotation SummarizationSetBy = Automatic
+
+	column version_number
+		dataType: int64
+		formatString: 0
+		lineageTag: c78c60fc-dcb3-4854-93fb-ab98c8281267
+		summarizeBy: none
+		sourceColumn: version_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column valid_from
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 79bb1d7e-828b-45ad-8079-449bf1b9df92
+		summarizeBy: none
+		sourceColumn: valid_from
+
+		annotation SummarizationSetBy = Automatic
+
+	column valid_to
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 83d45032-bd43-417f-adca-6614c29cc0c1
+		summarizeBy: none
+		sourceColumn: valid_to
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_current
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: a3b62b10-383a-4d20-b33e-50c74c0fd949
+		summarizeBy: none
+		sourceColumn: is_current
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'item_class Hierarchy'
+		lineageTag: 77aa1aec-e690-4a02-be2b-902007f5dbd6
+
+		level item_class
+			lineageTag: 6fec1c23-5ec7-444b-b845-fd76bca51d24
+			column: item_class
+
+		level item_subclass
+			lineageTag: 007f2ba3-b7b0-47b6-9dd0-ccf53c48a2ba
+			column: item_subclass
+
+		level item_name
+			lineageTag: aac00189-cc01-44a9-9a9e-8dc3b65e489b
+			column: item_name
+
+	partition 'marts dim_item' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5436", "wow_ah_bi"),
+				    marts_dim_item = Source{[Schema="marts",Item="dim_item"]}[Data]
+				in
+				    marts_dim_item
+
+	annotation PBI_ResultType = Table
+

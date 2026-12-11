@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "d09905b3f9017d3b16c9",
+  "displayName": "Item Explorer",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280
+}

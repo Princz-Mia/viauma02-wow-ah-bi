@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "wow-ah-bi"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a572686f-0d7f-4f8a-b6f6-059f2f7bc5ac"
+  }
+}

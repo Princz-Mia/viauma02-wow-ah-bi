@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "88d384985beb4caa8cb0",
+  "displayName": "Market Timing",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "5745179d431c96a51420",
+      "target": "fc2dacf8243d73358d46",
+      "type": "NoFilter"
+    }
+  ]
+}

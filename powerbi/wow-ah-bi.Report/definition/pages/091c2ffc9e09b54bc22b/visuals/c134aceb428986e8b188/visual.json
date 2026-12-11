@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "c134aceb428986e8b188",
+  "position": {
+    "x": 20,
+    "y": 85,
+    "z": 0,
+    "height": 110,
+    "width": 236,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Token Price (gold)"
+                }
+              },
+              "queryRef": "_Measures.Token Price (gold)",
+              "nativeQueryRef": "Token Price (gold)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

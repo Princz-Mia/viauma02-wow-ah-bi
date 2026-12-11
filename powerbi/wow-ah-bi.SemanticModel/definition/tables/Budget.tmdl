@@ -1,0 +1,27 @@
+table Budget
+	lineageTag: 1bc0d8d0-9d4d-4da1-b03b-a6ede105f6e0
+
+	measure 'Budget Value' = SELECTEDVALUE ( 'Budget'[Budget], 100000 )
+		formatString: 0
+		lineageTag: 416d4937-fafb-460a-be2d-9dd862593894
+
+	column Budget
+		formatString: 0
+		lineageTag: 1d74848a-f24a-4cb7-942d-b6a2c93d164d
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Budget]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Budget = calculated
+		mode: import
+		source =
+				
+				SELECTCOLUMNS (
+				    { 10000, 50000, 100000, 250000, 500000, 1000000, 5000000 },
+				    "Budget", [Value]
+				)
+
+	annotation PBI_Id = 53521664dcf243c0a989b8dc6a0c3e8e
+

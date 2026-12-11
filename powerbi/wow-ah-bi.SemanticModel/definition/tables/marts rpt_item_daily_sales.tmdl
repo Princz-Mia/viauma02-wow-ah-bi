@@ -1,0 +1,97 @@
+table 'marts rpt_item_daily_sales'
+	lineageTag: 76c8988b-4992-44a8-abe1-9766fb7320ae
+
+	column realm_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 64daaffc-602b-473d-bd05-e04f3534efb1
+		summarizeBy: none
+		sourceColumn: realm_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_variant_key
+		dataType: string
+		lineageTag: c107fff6-6534-4548-b664-59a871fc5a67
+		summarizeBy: none
+		sourceColumn: item_variant_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 5352b839-56fc-4c85-be1b-2267a1dd6921
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column est_units_sold
+		dataType: int64
+		formatString: 0
+		lineageTag: d0380619-cb0d-46ad-bc98-2b487795099a
+		summarizeBy: sum
+		sourceColumn: est_units_sold
+
+		annotation SummarizationSetBy = Automatic
+
+	column units_expired
+		dataType: int64
+		formatString: 0
+		lineageTag: 280fb2a8-16bf-4b8f-ab48-7bc14a85c522
+		summarizeBy: sum
+		sourceColumn: units_expired
+
+		annotation SummarizationSetBy = Automatic
+
+	column units_cancelled
+		dataType: int64
+		formatString: 0
+		lineageTag: bf1ee292-5568-4843-8df9-46499284a67f
+		summarizeBy: sum
+		sourceColumn: units_cancelled
+
+		annotation SummarizationSetBy = Automatic
+
+	column est_turnover_gold
+		dataType: double
+		lineageTag: 78590d68-9371-403d-a4e0-57fae5cf3baf
+		summarizeBy: sum
+		sourceColumn: est_turnover_gold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column median_sale_price_gold
+		dataType: double
+		lineageTag: b1051cd7-5d33-4606-89cc-934f79dfe706
+		summarizeBy: sum
+		sourceColumn: median_sale_price_gold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_hours_to_sell
+		dataType: double
+		lineageTag: 7f23a31f-0551-43e2-a87b-c9fdd277e40d
+		summarizeBy: sum
+		sourceColumn: avg_hours_to_sell
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'marts rpt_item_daily_sales' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5436", "wow_ah_bi"),
+				    marts_rpt_item_daily_sales = Source{[Schema="marts",Item="rpt_item_daily_sales"]}[Data]
+				in
+				    marts_rpt_item_daily_sales
+
+	annotation PBI_ResultType = Table
+

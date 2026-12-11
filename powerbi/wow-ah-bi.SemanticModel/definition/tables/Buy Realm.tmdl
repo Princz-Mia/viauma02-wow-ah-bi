@@ -1,0 +1,98 @@
+table 'Buy Realm'
+	lineageTag: b53fa78a-4080-43ed-a709-25fef9b910a2
+
+	column realm_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 95d509fd-059c-4500-97de-480506bb1bdf
+		summarizeBy: none
+		sourceColumn: realm_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column connected_realm_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 1bb60689-10e1-4e5f-bfd7-c9cc484681c8
+		summarizeBy: none
+		sourceColumn: connected_realm_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column realm_name
+		dataType: string
+		lineageTag: 561ceac5-c90f-4099-8341-93f64b739a9e
+		summarizeBy: none
+		sourceColumn: realm_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column member_realms
+		dataType: string
+		lineageTag: 875cfe1f-4ac7-41bc-867d-19734e6c6b1d
+		summarizeBy: none
+		sourceColumn: member_realms
+
+		annotation SummarizationSetBy = Automatic
+
+	column member_realm_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 9684c3dd-613c-4af1-bef0-7678584e5c27
+		summarizeBy: none
+		sourceColumn: member_realm_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column locale
+		dataType: string
+		lineageTag: 23bbd1c5-cb51-41a0-b626-dcce6bf0c1c1
+		summarizeBy: none
+		sourceColumn: locale
+
+		annotation SummarizationSetBy = Automatic
+
+	column language
+		dataType: string
+		lineageTag: 3f5d73a8-08d8-496b-9fbd-ee0e358e8119
+		summarizeBy: none
+		sourceColumn: language
+
+		annotation SummarizationSetBy = Automatic
+
+	column timezone
+		dataType: string
+		lineageTag: d7a268c6-3ae6-4001-9580-af1803f92d07
+		summarizeBy: none
+		sourceColumn: timezone
+
+		annotation SummarizationSetBy = Automatic
+
+	column population
+		dataType: string
+		lineageTag: cc5f90c3-03aa-454d-8528-2ef2f5c25f1c
+		summarizeBy: none
+		sourceColumn: population
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: c194ccf5-b131-48c9-afd9-34eaad87c587
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Buy Realm' = m
+		mode: import
+		source =
+				let
+				    Source = #"marts dim_realm"
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

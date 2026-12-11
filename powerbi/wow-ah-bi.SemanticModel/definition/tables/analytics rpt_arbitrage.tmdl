@@ -1,0 +1,178 @@
+table 'analytics rpt_arbitrage'
+	lineageTag: 269af061-2ff5-4ae8-98c5-7895c792690e
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 52065559-a953-48bd-91df-09217a67fef1
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column as_of_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 23116e89-2e91-4b73-ad69-107d7c28db34
+		summarizeBy: none
+		sourceColumn: as_of_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column item_variant_key
+		dataType: string
+		lineageTag: cb0fc168-69e8-489e-8c1f-1cbe54f87b24
+		summarizeBy: none
+		sourceColumn: item_variant_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column buy_realm_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 78f3214c-9cac-436b-8c36-eb88b8a482b5
+		summarizeBy: none
+		sourceColumn: buy_realm_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column sell_realm_key
+		dataType: int64
+		formatString: 0
+		lineageTag: a4f830f0-779c-4b01-95f3-b1802bef6dda
+		summarizeBy: none
+		sourceColumn: sell_realm_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column buy_price_gold
+		dataType: double
+		lineageTag: 2f588fdc-2c1b-4a8e-8838-96e91660f44d
+		summarizeBy: sum
+		sourceColumn: buy_price_gold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column sell_price_gold
+		dataType: double
+		lineageTag: 7ad106fa-57ae-45a1-998b-cceade682ae6
+		summarizeBy: sum
+		sourceColumn: sell_price_gold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_margin_gold
+		dataType: double
+		lineageTag: 4f398b36-db93-4d09-8ce7-f2703ca7bcce
+		summarizeBy: sum
+		sourceColumn: net_margin_gold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_margin_pct
+		dataType: double
+		lineageTag: b8891cf4-233e-437f-8d6b-c10c0a002551
+		summarizeBy: sum
+		sourceColumn: net_margin_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_margin_huf
+		dataType: double
+		lineageTag: dd2909bc-1875-4cad-9a43-d2aea36187fc
+		summarizeBy: sum
+		sourceColumn: net_margin_huf
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column liquidity_units_per_day
+		dataType: double
+		lineageTag: b3e53b3c-f613-44f5-9a9e-aefc092e8c3f
+		summarizeBy: sum
+		sourceColumn: liquidity_units_per_day
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column sales_observed_7d
+		dataType: double
+		lineageTag: 6995efbe-d94d-4ce8-aca2-393bd7042631
+		summarizeBy: sum
+		sourceColumn: sales_observed_7d
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column competition_listings
+		dataType: int64
+		formatString: 0
+		lineageTag: 6859b4a9-3737-4c2c-b208-44856e451905
+		summarizeBy: sum
+		sourceColumn: competition_listings
+
+		annotation SummarizationSetBy = Automatic
+
+	column expected_days_to_sell
+		dataType: double
+		lineageTag: b0ca0a23-0094-4538-8673-21d88d25efc2
+		summarizeBy: sum
+		sourceColumn: expected_days_to_sell
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column volatility
+		dataType: double
+		lineageTag: c4a139c8-7b32-47e5-a8c3-0b5860b32142
+		summarizeBy: sum
+		sourceColumn: volatility
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column score
+		dataType: double
+		lineageTag: 88bb50cc-b28b-4076-bdb9-7768e00dd7d0
+		summarizeBy: sum
+		sourceColumn: score
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column passes_filters
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: a407f095-7bff-4b66-84ea-8a1262a97f82
+		summarizeBy: none
+		sourceColumn: passes_filters
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'analytics rpt_arbitrage' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5436", "wow_ah_bi"),
+				    analytics_rpt_arbitrage = Source{[Schema="analytics",Item="rpt_arbitrage"]}[Data]
+				in
+				    analytics_rpt_arbitrage
+
+	annotation PBI_ResultType = Table
+

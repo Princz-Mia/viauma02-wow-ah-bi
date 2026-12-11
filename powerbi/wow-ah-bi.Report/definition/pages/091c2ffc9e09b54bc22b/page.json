@@ -1,0 +1,45 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "091c2ffc9e09b54bc22b",
+  "displayName": "Market Overview",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "616855f20088f151f578",
+      "target": "e97069fd1cb3602bf115",
+      "type": "NoFilter"
+    },
+    {
+      "source": "616855f20088f151f578",
+      "target": "dbb28219c665910b8ab9",
+      "type": "NoFilter"
+    },
+    {
+      "source": "616855f20088f151f578",
+      "target": "b5a18576dff333e03cb3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "616855f20088f151f578",
+      "target": "50d9265c279eb398b3a6",
+      "type": "NoFilter"
+    },
+    {
+      "source": "616855f20088f151f578",
+      "target": "c134aceb428986e8b188",
+      "type": "NoFilter"
+    },
+    {
+      "source": "616855f20088f151f578",
+      "target": "a4d539f58be1d3606ea5",
+      "type": "NoFilter"
+    },
+    {
+      "source": "616855f20088f151f578",
+      "target": "8b28861a5d3e7f512401",
+      "type": "NoFilter"
+    }
+  ]
+}

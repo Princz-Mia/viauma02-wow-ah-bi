@@ -1,0 +1,41 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: hu-HU
+	maxParallelismPerRefresh: 1
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["marts dim_date","marts dim_time_of_day","marts dim_realm","marts dim_item","marts dim_item_variant","marts rpt_commodity_daily","marts rpt_item_daily_sales","marts fact_token_price","marts rpt_listing_daily","analytics fact_gold_value_daily","analytics rpt_arbitrage","analytics agg_market_timing","analytics agg_reset_effect","ops ops_source_coverage_daily","ops pipeline_runs","ops quality_results","Buy Realm","Sell Realm","_Measures"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table 'marts dim_date'
+ref table 'marts dim_time_of_day'
+ref table 'marts dim_realm'
+ref table 'marts dim_item'
+ref table 'marts dim_item_variant'
+ref table 'marts rpt_commodity_daily'
+ref table 'marts rpt_item_daily_sales'
+ref table 'marts fact_token_price'
+ref table 'marts rpt_listing_daily'
+ref table 'analytics fact_gold_value_daily'
+ref table 'analytics rpt_arbitrage'
+ref table 'analytics agg_market_timing'
+ref table 'analytics agg_reset_effect'
+ref table 'ops ops_source_coverage_daily'
+ref table 'ops pipeline_runs'
+ref table 'ops quality_results'
+ref table 'Buy Realm'
+ref table 'Sell Realm'
+ref table _Measures
+ref table 'Min Margin'
+ref table 'Min Liquidity'
+ref table Budget
+
+ref cultureInfo en-US
+

@@ -1,0 +1,89 @@
+table 'marts rpt_commodity_daily'
+	lineageTag: 805ca6e2-15d2-42f1-a4b5-0fdcc1451801
+
+	column item_key
+		dataType: string
+		lineageTag: 4373fd3a-797d-424d-a160-489b2408fab8
+		summarizeBy: none
+		sourceColumn: item_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 38fb07dd-09b0-463f-bd11-c5c84fe456e7
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_id
+		dataType: int64
+		formatString: 0
+		lineageTag: e8a552a0-2b2d-4fac-a1cc-0c6d73322107
+		summarizeBy: sum
+		sourceColumn: item_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column min_unit_price_gold
+		dataType: double
+		lineageTag: a5dd501c-f189-4016-9d2a-d0d976d4c160
+		summarizeBy: sum
+		sourceColumn: min_unit_price_gold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_median_unit_price_gold
+		dataType: double
+		lineageTag: e610ec66-a4b6-48cd-9494-a3300ee0398d
+		summarizeBy: sum
+		sourceColumn: avg_median_unit_price_gold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_quantity
+		dataType: double
+		lineageTag: 9522d03d-cb9a-4ec1-b3b0-fa4f47d5b72e
+		summarizeBy: sum
+		sourceColumn: avg_quantity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column avg_listings
+		dataType: double
+		lineageTag: b8b08c69-a9a1-4185-994e-d4e6c7e2f216
+		summarizeBy: sum
+		sourceColumn: avg_listings
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column hours_observed
+		dataType: int64
+		formatString: 0
+		lineageTag: 1df873d3-6212-4819-b89b-9e658b907d65
+		summarizeBy: sum
+		sourceColumn: hours_observed
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'marts rpt_commodity_daily' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5436", "wow_ah_bi"),
+				    marts_rpt_commodity_daily = Source{[Schema="marts",Item="rpt_commodity_daily"]}[Data]
+				in
+				    marts_rpt_commodity_daily
+
+	annotation PBI_ResultType = Table
+

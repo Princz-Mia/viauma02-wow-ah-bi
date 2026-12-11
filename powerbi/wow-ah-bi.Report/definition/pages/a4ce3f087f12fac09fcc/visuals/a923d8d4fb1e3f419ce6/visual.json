@@ -1,0 +1,219 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "a923d8d4fb1e3f419ce6",
+  "position": {
+    "x": 652,
+    "y": 210,
+    "z": 9005,
+    "height": 240,
+    "width": 608,
+    "tabOrder": 9005
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ops quality_results"
+                    }
+                  },
+                  "Property": "tool"
+                }
+              },
+              "queryRef": "ops quality_results.tool",
+              "nativeQueryRef": "tool"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ops quality_results"
+                    }
+                  },
+                  "Property": "asset_key"
+                }
+              },
+              "queryRef": "ops quality_results.asset_key",
+              "nativeQueryRef": "asset_key"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ops quality_results"
+                    }
+                  },
+                  "Property": "check_name"
+                }
+              },
+              "queryRef": "ops quality_results.check_name",
+              "nativeQueryRef": "check_name"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ops quality_results"
+                    }
+                  },
+                  "Property": "passed"
+                }
+              },
+              "queryRef": "ops quality_results.passed",
+              "nativeQueryRef": "passed"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ops quality_results"
+                    }
+                  },
+                  "Property": "evaluated_at"
+                }
+              },
+              "queryRef": "ops quality_results.evaluated_at",
+              "nativeQueryRef": "evaluated_at"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "ops quality_results"
+                  }
+                },
+                "Property": "passed"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "values": [
+        {
+          "properties": {
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Check Status Color"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "ops quality_results.passed"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "0baaf12604bce6718de4",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "ops quality_results"
+              }
+            },
+            "Property": "tool"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "c3f128e1a800c389397a",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "ops quality_results"
+              }
+            },
+            "Property": "asset_key"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "1c199a6570591526f1b9",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "ops quality_results"
+              }
+            },
+            "Property": "check_name"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "0c5d2ec882f2ee4d618b",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "ops quality_results"
+              }
+            },
+            "Property": "passed"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "2a499d2b3953d62795dd",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "ops quality_results"
+              }
+            },
+            "Property": "evaluated_at"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
+  }
+}

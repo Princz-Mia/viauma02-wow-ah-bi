@@ -1,0 +1,81 @@
+table 'ops quality_results'
+	lineageTag: be935d98-3989-410f-b4e1-93751acee4ef
+
+	column asset_key
+		dataType: string
+		lineageTag: 33b25b0e-1f97-4cee-bd21-bbbfc2a73bea
+		summarizeBy: none
+		sourceColumn: asset_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column check_name
+		dataType: string
+		lineageTag: 2110749a-e5a6-4558-a162-72a545157d81
+		summarizeBy: none
+		sourceColumn: check_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column tool
+		dataType: string
+		lineageTag: b9204339-7da2-40ba-9ee5-60583da005a5
+		summarizeBy: none
+		sourceColumn: tool
+
+		annotation SummarizationSetBy = Automatic
+
+	column passed
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 1987f85b-0989-4c24-9952-12f939a5ae00
+		summarizeBy: none
+		sourceColumn: passed
+
+		annotation SummarizationSetBy = Automatic
+
+	column severity
+		dataType: string
+		lineageTag: 5064e029-ce23-4528-906e-78f7a538633c
+		summarizeBy: none
+		sourceColumn: severity
+
+		annotation SummarizationSetBy = Automatic
+
+	column evaluated_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: cf7f17d4-e678-4c9e-99f4-1820320be19b
+		summarizeBy: none
+		sourceColumn: evaluated_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column run_id
+		dataType: string
+		lineageTag: a29c843d-5d81-4c7f-ac23-caa23e8cdaac
+		summarizeBy: none
+		sourceColumn: run_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column published_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: f645d8a3-0688-4dbc-a3c3-d77fea25f315
+		summarizeBy: none
+		sourceColumn: published_at
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'ops quality_results' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5436", "wow_ah_bi"),
+				    ops_quality_results = Source{[Schema="ops",Item="quality_results"]}[Data]
+				in
+				    ops_quality_results
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,64 @@
+relationship df05f8dc-eae5-725c-61a1-659ff73d70b4
+	fromColumn: 'analytics rpt_arbitrage'.buy_realm_key
+	toColumn: 'Buy Realm'.realm_key
+
+relationship f86c6159-2eac-f9c3-e010-7c60f43f4651
+	fromColumn: 'analytics rpt_arbitrage'.sell_realm_key
+	toColumn: 'Sell Realm'.realm_key
+
+relationship 9aa10bb8-957a-ca65-5044-261a0cbc4043
+	fromColumn: 'marts rpt_listing_daily'.realm_key
+	toColumn: 'marts dim_realm'.realm_key
+
+relationship fa308402-10cf-01e6-d8a3-b652d3c4714e
+	fromColumn: 'marts rpt_item_daily_sales'.realm_key
+	toColumn: 'marts dim_realm'.realm_key
+
+relationship 483177a4-3cee-d1a3-2818-b26d71a1dc24
+	fromColumn: 'marts rpt_listing_daily'.date_key
+	toColumn: 'marts dim_date'.date_key
+
+relationship 174363e6-e603-f5de-e18e-81ff7b605cf1
+	fromColumn: 'marts rpt_item_daily_sales'.date_key
+	toColumn: 'marts dim_date'.date_key
+
+relationship d43464fa-593a-4881-7b93-7379e42abdfa
+	fromColumn: 'marts rpt_commodity_daily'.date_key
+	toColumn: 'marts dim_date'.date_key
+
+relationship 95f7ac3e-132c-c6e4-dafa-e8d67c0bd19f
+	fromColumn: 'analytics rpt_arbitrage'.date_key
+	toColumn: 'marts dim_date'.date_key
+
+relationship 8d6a7e09-f9a1-827e-ea29-f2898ba81cd3
+	fromColumn: 'marts fact_token_price'.date_key
+	toColumn: 'marts dim_date'.date_key
+
+relationship f2a72870-9dec-3047-d6b3-6d2f0451c51a
+	fromColumn: 'analytics agg_market_timing'.hour_key
+	toColumn: 'marts dim_time_of_day'.hour_key
+
+relationship b63acd61-c6e0-8914-0511-871a47bdee69
+	fromColumn: 'marts rpt_commodity_daily'.item_key
+	toColumn: 'marts dim_item'.item_key
+
+relationship 202ba349-b9fb-44fe-9ddc-a552938885c6
+	fromColumn: 'marts rpt_listing_daily'.item_variant_key
+	toColumn: 'marts dim_item_variant'.item_variant_key
+
+relationship b48d2f70-fb97-2a85-c992-bf188a262cd3
+	fromColumn: 'marts rpt_item_daily_sales'.item_variant_key
+	toColumn: 'marts dim_item_variant'.item_variant_key
+
+relationship 96173085-2939-d5a8-e5cc-b837c54730c1
+	fromColumn: 'analytics rpt_arbitrage'.item_variant_key
+	toColumn: 'marts dim_item_variant'.item_variant_key
+
+relationship 191cadcd-6108-0d4d-a678-c4f9490ebca4
+	fromColumn: 'marts fact_token_price'.hour_key
+	toColumn: 'marts dim_time_of_day'.hour_key
+
+relationship a9a44dbd-29c6-f255-21ba-d438020fca8e
+	fromColumn: 'analytics fact_gold_value_daily'.date_key
+	toColumn: 'marts dim_date'.date_key
+

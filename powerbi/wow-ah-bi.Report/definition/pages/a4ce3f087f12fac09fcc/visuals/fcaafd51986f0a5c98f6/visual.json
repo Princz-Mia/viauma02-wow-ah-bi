@@ -1,0 +1,150 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "fcaafd51986f0a5c98f6",
+  "position": {
+    "x": 652,
+    "y": 460,
+    "z": 9006,
+    "height": 240,
+    "width": 608,
+    "tabOrder": 9006
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ops pipeline_runs"
+                    }
+                  },
+                  "Property": "job_name"
+                }
+              },
+              "queryRef": "ops pipeline_runs.job_name",
+              "nativeQueryRef": "job_name"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ops pipeline_runs"
+                    }
+                  },
+                  "Property": "status"
+                }
+              },
+              "queryRef": "ops pipeline_runs.status",
+              "nativeQueryRef": "status"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ops pipeline_runs"
+                    }
+                  },
+                  "Property": "start_time"
+                }
+              },
+              "queryRef": "ops pipeline_runs.start_time",
+              "nativeQueryRef": "start_time"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "ops pipeline_runs"
+                        }
+                      },
+                      "Property": "duration_seconds"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(ops pipeline_runs.duration_seconds)",
+              "nativeQueryRef": "Sum of duration_seconds"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "2877e0755bfd3a5182c3",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "ops pipeline_runs"
+              }
+            },
+            "Property": "job_name"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "a789eb000febe526a465",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "ops pipeline_runs"
+              }
+            },
+            "Property": "status"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "bcc7b994693427a7fc34",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "ops pipeline_runs"
+              }
+            },
+            "Property": "start_time"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "a95291b6ddb026a25019",
+        "field": {
+          "Aggregation": {
+            "Expression": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "ops pipeline_runs"
+                  }
+                },
+                "Property": "duration_seconds"
+              }
+            },
+            "Function": 0
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

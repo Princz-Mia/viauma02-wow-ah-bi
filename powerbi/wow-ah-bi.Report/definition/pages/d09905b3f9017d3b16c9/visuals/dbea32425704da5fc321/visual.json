@@ -1,0 +1,467 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "dbea32425704da5fc321",
+  "position": {
+    "x": 24,
+    "y": 88,
+    "z": 3000,
+    "height": 616,
+    "width": 632,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "HierarchyLevel": {
+                  "Expression": {
+                    "Hierarchy": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "marts dim_item_variant"
+                        }
+                      },
+                      "Hierarchy": "item_class Hierarchy"
+                    }
+                  },
+                  "Level": "item_class"
+                }
+              },
+              "queryRef": "marts dim_item_variant.item_class Hierarchy.item_class",
+              "nativeQueryRef": "item_class Hierarchy item_class",
+              "active": true
+            },
+            {
+              "field": {
+                "HierarchyLevel": {
+                  "Expression": {
+                    "Hierarchy": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "marts dim_item_variant"
+                        }
+                      },
+                      "Hierarchy": "item_class Hierarchy"
+                    }
+                  },
+                  "Level": "item_subclass"
+                }
+              },
+              "queryRef": "marts dim_item_variant.item_class Hierarchy.item_subclass",
+              "nativeQueryRef": "item_class Hierarchy item_subclass",
+              "active": true
+            },
+            {
+              "field": {
+                "HierarchyLevel": {
+                  "Expression": {
+                    "Hierarchy": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "marts dim_item_variant"
+                        }
+                      },
+                      "Hierarchy": "item_class Hierarchy"
+                    }
+                  },
+                  "Level": "item_name"
+                }
+              },
+              "queryRef": "marts dim_item_variant.item_class Hierarchy.item_name",
+              "nativeQueryRef": "item_class Hierarchy item_name",
+              "active": true
+            },
+            {
+              "field": {
+                "HierarchyLevel": {
+                  "Expression": {
+                    "Hierarchy": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "marts dim_item_variant"
+                        }
+                      },
+                      "Hierarchy": "item_class Hierarchy"
+                    }
+                  },
+                  "Level": "variant_label"
+                }
+              },
+              "queryRef": "marts dim_item_variant.item_class Hierarchy.variant_label",
+              "nativeQueryRef": "item_class Hierarchy variant_label",
+              "active": true
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Est. Units Sold"
+                }
+              },
+              "queryRef": "_Measures.Est. Units Sold",
+              "nativeQueryRef": "Est. Units Sold"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Sell-Through %"
+                }
+              },
+              "queryRef": "_Measures.Sell-Through %",
+              "nativeQueryRef": "Sell-Through %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Median Ask Price"
+                }
+              },
+              "queryRef": "_Measures.Median Ask Price",
+              "nativeQueryRef": "Median Ask Price"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Est. Turnover (gold)"
+                }
+              },
+              "queryRef": "_Measures.Est. Turnover (gold)",
+              "nativeQueryRef": "Est. Turnover (gold)"
+            }
+          ]
+        }
+      }
+    },
+    "expansionStates": [
+      {
+        "roles": [
+          "Rows"
+        ],
+        "levels": [
+          {
+            "queryRefs": [
+              "marts dim_item_variant.item_class Hierarchy.item_class"
+            ],
+            "isCollapsed": true,
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "marts dim_item_variant"
+                    }
+                  },
+                  "Property": "item_class"
+                }
+              }
+            ],
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "marts dim_item_variant.item_class Hierarchy.item_subclass"
+            ],
+            "isCollapsed": true,
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "marts dim_item_variant"
+                    }
+                  },
+                  "Property": "item_subclass"
+                }
+              }
+            ],
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "marts dim_item_variant.item_class Hierarchy.item_name"
+            ],
+            "isCollapsed": true,
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "marts dim_item_variant"
+                    }
+                  },
+                  "Property": "item_name"
+                }
+              }
+            ],
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "marts dim_item_variant.item_class Hierarchy.variant_label"
+            ],
+            "isCollapsed": true,
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "marts dim_item_variant"
+                    }
+                  },
+                  "Property": "variant_label"
+                }
+              }
+            ],
+            "isPinned": true
+          }
+        ],
+        "root": {
+          "children": [
+            {
+              "identityValues": [
+                {
+                  "Literal": {
+                    "Value": "'Weapon'"
+                  }
+                }
+              ],
+              "isToggled": true,
+              "children": [
+                {
+                  "identityValues": [
+                    {
+                      "Literal": {
+                        "Value": "'Axe'"
+                      }
+                    }
+                  ],
+                  "isToggled": true,
+                  "children": [
+                    {
+                      "identityValues": [
+                        {
+                          "Literal": {
+                            "Value": "'Abomination Cleaver'"
+                          }
+                        }
+                      ],
+                      "isToggled": true
+                    },
+                    {
+                      "identityValues": [
+                        {
+                          "Literal": {
+                            "Value": "'Adamantite Cleaver'"
+                          }
+                        }
+                      ],
+                      "isToggled": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "identityValues": [
+                {
+                  "Literal": {
+                    "Value": "'Armor'"
+                  }
+                }
+              ],
+              "isToggled": true,
+              "children": [
+                {
+                  "identityValues": [
+                    {
+                      "Literal": {
+                        "Value": "'Cosmetic'"
+                      }
+                    }
+                  ],
+                  "isToggled": true,
+                  "children": [
+                    {
+                      "identityValues": [
+                        {
+                          "Literal": {
+                            "Value": "'\"Rhinestone\" Sunglasses'"
+                          }
+                        }
+                      ],
+                      "isToggled": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "caf478fcbbb4791342b5",
+        "field": {
+          "HierarchyLevel": {
+            "Expression": {
+              "Hierarchy": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "marts dim_item_variant"
+                  }
+                },
+                "Hierarchy": "item_class Hierarchy"
+              }
+            },
+            "Level": "item_class"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "2d37202abb84fae8362d",
+        "field": {
+          "HierarchyLevel": {
+            "Expression": {
+              "Hierarchy": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "marts dim_item_variant"
+                  }
+                },
+                "Hierarchy": "item_class Hierarchy"
+              }
+            },
+            "Level": "item_subclass"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "0f0135e61e581ef59a1e",
+        "field": {
+          "HierarchyLevel": {
+            "Expression": {
+              "Hierarchy": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "marts dim_item_variant"
+                  }
+                },
+                "Hierarchy": "item_class Hierarchy"
+              }
+            },
+            "Level": "item_name"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "afd8bef9bbd075975c3e",
+        "field": {
+          "HierarchyLevel": {
+            "Expression": {
+              "Hierarchy": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "marts dim_item_variant"
+                  }
+                },
+                "Hierarchy": "item_class Hierarchy"
+              }
+            },
+            "Level": "variant_label"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "b3248ec93dbe05ca4815",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Est. Units Sold"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "b3389374f534d2553269",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Sell-Through %"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "768840bef106bb3f7885",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Median Ask Price"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "7ef09b91a1db2c4d2622",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Est. Turnover (gold)"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

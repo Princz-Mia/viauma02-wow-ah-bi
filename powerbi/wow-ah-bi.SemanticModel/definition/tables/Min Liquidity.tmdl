@@ -1,0 +1,28 @@
+table 'Min Liquidity'
+	lineageTag: 00f891b7-371c-4e51-85bd-9ef93f6e2793
+
+	measure 'Min Liquidity Value' = SELECTEDVALUE ( 'Min Liquidity'[Min Liquidity], 0.5 )
+		lineageTag: 0865a45e-90d4-4ff9-890d-65b171353a02
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Min Liquidity'
+		lineageTag: 1db8eaf3-d05e-4c12-ace4-e5ca188a2f74
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Min Liquidity' = calculated
+		mode: import
+		source = GENERATESERIES ( 0, 5, 0.5 )
+
+	annotation PBI_Id = a05991f0f244477f88b184223061c54f
+

@@ -1,0 +1,170 @@
+table 'marts dim_date'
+	lineageTag: 1c63ce7f-f393-4a60-a163-d2acc070af51
+	dataCategory: Time
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 43371cc3-6c13-4ec0-b5d4-7a0cf98985fb
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column calendar_date
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: 68dcd2eb-2675-4786-af52-8fcd7768f00d
+		summarizeBy: none
+		sourceColumn: calendar_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 767b683b-b5d4-40b9-8c6b-828ab273c2c3
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 6894a5ee-eabc-49b2-85d3-df9ee50490c7
+		summarizeBy: sum
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: int64
+		formatString: 0
+		lineageTag: d42c87f5-b128-4989-95f4-ce602535f84c
+		summarizeBy: sum
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: 1771a120-4713-4933-a102-a6ec63fe3ce3
+		summarizeBy: none
+		sourceColumn: month_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column iso_year_week
+		dataType: int64
+		formatString: 0
+		lineageTag: 78d5fb7f-5bc3-4c78-beb7-5856da5f7d04
+		summarizeBy: sum
+		sourceColumn: iso_year_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column iso_weekday
+		dataType: int64
+		formatString: 0
+		lineageTag: de13159c-acf0-406e-b242-02d4dc5698dc
+		summarizeBy: sum
+		sourceColumn: iso_weekday
+
+		annotation SummarizationSetBy = Automatic
+
+	column weekday_name
+		dataType: string
+		lineageTag: 28340b69-944e-4d15-8136-05fb66f2940e
+		summarizeBy: none
+		sourceColumn: weekday_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 6ad073d5-963a-45a7-af16-8b18f2970730
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_reset_day
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 4c72fe2f-5b38-4852-813f-c3bbcfbe5448
+		summarizeBy: none
+		sourceColumn: is_reset_day
+
+		annotation SummarizationSetBy = Automatic
+
+	column wow_week_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 84b6fa29-d908-4e55-9702-921fcbe407b5
+		summarizeBy: none
+		sourceColumn: wow_week_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column wow_week_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 64f45c8b-0d89-4918-8aa6-d598798efade
+		summarizeBy: sum
+		sourceColumn: wow_week_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_since_reset
+		dataType: int64
+		formatString: 0
+		lineageTag: dc09d4f9-b5ec-45d0-87d3-d8241fd2cef2
+		summarizeBy: sum
+		sourceColumn: days_since_reset
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_patch_day
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 3cd9833c-b6c7-4069-acbd-52a3dac70912
+		summarizeBy: none
+		sourceColumn: is_patch_day
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_holiday_event
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: bee88f9e-2623-40c4-bff5-ab3916bfa2c2
+		summarizeBy: none
+		sourceColumn: is_holiday_event
+
+		annotation SummarizationSetBy = Automatic
+
+	column event_names
+		dataType: string
+		lineageTag: 5c77db1e-bdc1-4ca4-b299-a3f973ee3d46
+		summarizeBy: none
+		sourceColumn: event_names
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'marts dim_date' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5436", "wow_ah_bi"),
+				    marts_dim_date = Source{[Schema="marts",Item="dim_date"]}[Data]
+				in
+				    marts_dim_date
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,60 @@
+table 'marts fact_token_price'
+	lineageTag: 65e76327-7c79-4482-a1a8-a0db0e60af4b
+
+	column price_hour
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 19996412-b15f-4387-8c22-b7a4a4a9964c
+		summarizeBy: none
+		sourceColumn: price_hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 72ebe472-a29d-4a60-91c2-72a29cda4b05
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column hour_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 4137558c-928f-4d64-b733-ea5ae25ac20b
+		summarizeBy: none
+		sourceColumn: hour_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column token_price_gold
+		dataType: double
+		lineageTag: 3d475406-0ebe-4504-9f72-d979c794be0f
+		summarizeBy: sum
+		sourceColumn: token_price_gold
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column price_updated_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: f93c8ccd-d970-4e25-9154-9703a60f8cf5
+		summarizeBy: none
+		sourceColumn: price_updated_ts
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'marts fact_token_price' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5436", "wow_ah_bi"),
+				    marts_fact_token_price = Source{[Schema="marts",Item="fact_token_price"]}[Data]
+				in
+				    marts_fact_token_price
+
+	annotation PBI_ResultType = Table
+

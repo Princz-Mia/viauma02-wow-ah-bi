@@ -1,0 +1,96 @@
+table 'ops ops_source_coverage_daily'
+	lineageTag: df59696b-53e5-44d4-8787-53fa6599fdef
+
+	column coverage_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b8d19ce2-aa2b-47a2-a6fb-32dc8cc90d59
+		summarizeBy: none
+		sourceColumn: coverage_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column source
+		dataType: string
+		lineageTag: 45725c5a-9175-45e0-8198-9f7be2752be1
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_kind
+		dataType: string
+		lineageTag: ea4adf64-4d2b-49fa-8d0f-efad2d17b7c4
+		summarizeBy: none
+		sourceColumn: source_kind
+
+		annotation SummarizationSetBy = Automatic
+
+	column connected_realm_id
+		dataType: int64
+		formatString: 0
+		lineageTag: df9a5733-7218-4698-96f1-74d5995bf831
+		summarizeBy: sum
+		sourceColumn: connected_realm_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column expected_hours
+		dataType: int64
+		formatString: 0
+		lineageTag: 9dfad24b-9445-44c8-8841-c283ec67605f
+		summarizeBy: sum
+		sourceColumn: expected_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column live_hours
+		dataType: int64
+		formatString: 0
+		lineageTag: ffac0f74-e46b-4dd3-bc33-6f9a6f9dc454
+		summarizeBy: sum
+		sourceColumn: live_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column archive_hours
+		dataType: int64
+		formatString: 0
+		lineageTag: 6ccadc13-6285-45ef-999a-142072e91c7a
+		summarizeBy: sum
+		sourceColumn: archive_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column missing_hours
+		dataType: int64
+		formatString: 0
+		lineageTag: ea8c5dc1-f774-4778-845c-b734a081633e
+		summarizeBy: sum
+		sourceColumn: missing_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column coverage_pct
+		dataType: double
+		lineageTag: 188f8555-354b-488c-89f3-0deaae11a048
+		summarizeBy: sum
+		sourceColumn: coverage_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'ops ops_source_coverage_daily' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5436", "wow_ah_bi"),
+				    ops_ops_source_coverage_daily = Source{[Schema="ops",Item="ops_source_coverage_daily"]}[Data]
+				in
+				    ops_ops_source_coverage_daily
+
+	annotation PBI_ResultType = Table
+

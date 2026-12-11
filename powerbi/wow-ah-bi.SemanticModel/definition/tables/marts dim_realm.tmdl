@@ -1,0 +1,97 @@
+table 'marts dim_realm'
+	lineageTag: c35d23d9-b135-497d-a21b-368a92189ebc
+
+	column realm_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 927e8d81-837a-41bb-bcf2-524becaa8d4e
+		summarizeBy: none
+		sourceColumn: realm_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column connected_realm_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 3d5eff95-8252-421e-923e-cb5c01ecdc4f
+		summarizeBy: sum
+		sourceColumn: connected_realm_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column realm_name
+		dataType: string
+		lineageTag: be62f20c-da76-45bb-bd1f-6f4e1db240c6
+		summarizeBy: none
+		sourceColumn: realm_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column member_realms
+		dataType: string
+		lineageTag: 0c399584-b158-4481-8b53-faa835bebf1c
+		summarizeBy: none
+		sourceColumn: member_realms
+
+		annotation SummarizationSetBy = Automatic
+
+	column member_realm_count
+		dataType: int64
+		formatString: 0
+		lineageTag: bc9c7186-13bc-40f9-aa15-6f704f17c7c7
+		summarizeBy: sum
+		sourceColumn: member_realm_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column locale
+		dataType: string
+		lineageTag: ab57b2ce-dfe2-4700-90bc-43f9ee8452e2
+		summarizeBy: none
+		sourceColumn: locale
+
+		annotation SummarizationSetBy = Automatic
+
+	column language
+		dataType: string
+		lineageTag: fae9e330-d174-4425-87f9-1f5606cd41ba
+		summarizeBy: none
+		sourceColumn: language
+
+		annotation SummarizationSetBy = Automatic
+
+	column timezone
+		dataType: string
+		lineageTag: cae88032-7ba1-4a56-b13e-8dd7a9f75fdd
+		summarizeBy: none
+		sourceColumn: timezone
+
+		annotation SummarizationSetBy = Automatic
+
+	column population
+		dataType: string
+		lineageTag: 8e1ad575-7adc-4391-87fa-fdba82e04e28
+		summarizeBy: none
+		sourceColumn: population
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: 3c339aab-19bf-4ebc-9378-5e68c67154af
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'marts dim_realm' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5436", "wow_ah_bi"),
+				    marts_dim_realm = Source{[Schema="marts",Item="dim_realm"]}[Data]
+				in
+				    marts_dim_realm
+
+	annotation PBI_ResultType = Table
+

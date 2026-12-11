@@ -1,0 +1,149 @@
+table 'marts dim_item_variant'
+	lineageTag: cac60e4d-55db-4a3b-9cda-26892542ea3b
+
+	column item_variant_key
+		dataType: string
+		lineageTag: dc887ccb-3b32-4493-98f1-b010f5ed7643
+		summarizeBy: none
+		sourceColumn: item_variant_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_id
+		dataType: int64
+		formatString: 0
+		lineageTag: c13a8983-efa6-43ba-9ff4-b30d7e539aab
+		summarizeBy: sum
+		sourceColumn: item_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_key
+		dataType: string
+		lineageTag: 440c58dd-552f-4cac-b02c-4d8c401923d1
+		summarizeBy: none
+		sourceColumn: item_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column bonus_ids
+		dataType: string
+		lineageTag: 93184edf-3c6e-41a5-bc83-0f1af1b8027c
+		summarizeBy: none
+		sourceColumn: bonus_ids
+
+		annotation SummarizationSetBy = Automatic
+
+	column bonus_count
+		dataType: int64
+		formatString: 0
+		lineageTag: c8126632-55e6-4754-aedf-981d80ff7796
+		summarizeBy: sum
+		sourceColumn: bonus_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column pet_species_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 80672a18-8810-4780-8cc0-3844c06f3ae5
+		summarizeBy: sum
+		sourceColumn: pet_species_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column pet_quality_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 95818309-fc0e-4375-ac4d-664c668cedd2
+		summarizeBy: sum
+		sourceColumn: pet_quality_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column pet_level_band
+		dataType: string
+		lineageTag: 434f955c-1a32-4bae-8f5a-9fbda7204263
+		summarizeBy: none
+		sourceColumn: pet_level_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_class
+		dataType: string
+		lineageTag: 6a8f2537-294b-4e15-a934-d4dca9198768
+		summarizeBy: none
+		sourceColumn: item_class
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_subclass
+		dataType: string
+		lineageTag: ec5ea3b9-3014-454b-a7b0-24a799ffc2a1
+		summarizeBy: none
+		sourceColumn: item_subclass
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_name
+		dataType: string
+		lineageTag: cd34f4ec-505a-4f1c-9985-55564e994719
+		summarizeBy: none
+		sourceColumn: item_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column quality
+		dataType: string
+		lineageTag: 994e696f-2ef1-484e-b696-80e2b51e7403
+		summarizeBy: none
+		sourceColumn: quality
+
+		annotation SummarizationSetBy = Automatic
+
+	column icon_url
+		dataType: string
+		lineageTag: 6aa8bf23-b3ed-4a9e-9c8d-6aa83760c485
+		summarizeBy: none
+		sourceColumn: icon_url
+
+		annotation SummarizationSetBy = Automatic
+
+	column variant_label
+		dataType: string
+		lineageTag: 2746c323-4f3f-4d8f-8f78-b27bd32d83e7
+		summarizeBy: none
+		sourceColumn: variant_label
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'item_class Hierarchy'
+		lineageTag: 0624446d-7c06-4718-a6b2-54acbf5cb7eb
+
+		level item_class
+			lineageTag: 6e6379f3-f1db-4392-bd25-c4de2e75c58d
+			column: item_class
+
+		level item_subclass
+			lineageTag: 8bdff133-1a07-4e3b-a1df-91497b9ce20c
+			column: item_subclass
+
+		level item_name
+			lineageTag: 89bed5ae-220f-4a1c-8dce-fbf30347e334
+			column: item_name
+
+		level variant_label
+			lineageTag: 9d067ab1-7e2b-46a5-b7e4-297633f52e84
+			column: variant_label
+
+	partition 'marts dim_item_variant' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5436", "wow_ah_bi"),
+				    marts_dim_item_variant = Source{[Schema="marts",Item="dim_item_variant"]}[Data]
+				in
+				    marts_dim_item_variant
+
+	annotation PBI_ResultType = Table
+

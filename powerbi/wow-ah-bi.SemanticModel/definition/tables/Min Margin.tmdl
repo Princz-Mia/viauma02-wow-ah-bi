@@ -1,0 +1,28 @@
+table 'Min Margin'
+	lineageTag: 9d84a1cb-ec92-45e5-991f-79a1048df15a
+
+	measure 'Min Margin Value' = SELECTEDVALUE('Min Margin'[Min Margin], 100)
+		lineageTag: 8d8d3feb-042d-4a07-85bb-13dd3e745a35
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Min Margin'
+		dataType: double
+		formatString: 0
+		lineageTag: 6535ac86-f773-4966-b225-be611f5e7565
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Min Margin' = calculated
+		mode: import
+		source = GENERATESERIES ( 0, 5000, 250 )
+
+	annotation PBI_Id = 50cd7e8453a64f7fac4684f30260e669
+
