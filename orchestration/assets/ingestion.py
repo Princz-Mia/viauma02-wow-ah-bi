@@ -24,10 +24,18 @@ LIVE_KEY = dg.AssetKey(["landing", "live_snapshots"])
 RAW_TABLES = ("realm_auctions", "commodity_auctions", "token_price", "snapshots")
 RAW_KEYS = [dg.AssetKey(["raw", table]) for table in RAW_TABLES]
 CHECK_TABLES = ("realm_auctions", "commodity_auctions", "token_price", "snapshots")
+# Run tag for an operator who has inspected a failed row-count check and accepts the change as real (e.g. the
+# Tarren Mill listings fell by 83 % at the 9 December 2026 maintenance): the batch is then compared with its own
+# median instead of the history before it. Every other expectation still applies.
+BATCH_BASELINE_TAG = ("wow/row_count_baseline", "batch")
 
 
 def _reference_row_counts(before: datetime) -> dict[str, float]:
-    """Median row count per source over the last 48 loaded snapshots before `before`."""
+    """Median row count per source over the last 48 loaded snapshots before `before`.
+
+    Two days of history: long enough to smooth out the daily rhythm of the market, short enough to follow a
+    real trend (e.g. more listings after a patch). The median is not moved by a single broken snapshot.
+    """
     settings = get_settings()
     try:
         conn = psycopg2.connect(settings.pg_url("loader"))
@@ -56,11 +64,13 @@ def _reference_row_counts(before: datetime) -> dict[str, float]:
         conn.close()
 
 
-def _validate(hours: list[datetime], source_system: str, extra_failures: list[str]) -> dg.AssetCheckResult:
+def _validate(
+    hours: list[datetime], source_system: str, extra_failures: list[str], batch_baseline: bool = False
+) -> dg.AssetCheckResult:
     """Run GX check #1 over the landed hours of one source system."""
     settings = get_settings()
     validator = LandingValidator(settings.connected_realm_ids)
-    reference = _reference_row_counts(min(hours)) if hours else {}
+    reference = _reference_row_counts(min(hours)) if hours and not batch_baseline else {}
     failed_hours: dict[str, list[str]] = {}
     rows_checked = 0
     batch_counts: dict[str, list[int]] = defaultdict(list)
@@ -92,6 +102,7 @@ def _validate(hours: list[datetime], source_system: str, extra_failures: list[st
             "rows_checked": rows_checked,
             "failed_hours": dg.MetadataValue.json(failed_hours),
             "other_failures": dg.MetadataValue.json(extra_failures),
+            "row_count_baseline": "batch (accepted by operator)" if batch_baseline else "history",
         },
     )
 
@@ -106,6 +117,8 @@ def _validate(hours: list[datetime], source_system: str, extra_failures: list[st
         "Source S8: raw Blizzard API responses from the archive drop (an earlier, external collection), "
         "flattened to landing Parquet with dlt. One partition per snapshot hour (UTC)."
     ),
+    # blocking=True: if the check fails, the downstream raw assets of the same run are not executed, so a bad
+    # batch never reaches the warehouse (the corrupted-batch demo shows this).
     check_specs=[
         dg.AssetCheckSpec(
             "gx_landing_quality",
@@ -144,7 +157,10 @@ def archive_snapshots(context: dg.AssetExecutionContext):
             **{f"rows_{k}": v for k, v in rows.items()},
         },
     )
-    yield _validate(hours, ARCHIVE, failures)
+    batch_baseline = context.run.tags.get(BATCH_BASELINE_TAG[0]) == BATCH_BASELINE_TAG[1]
+    if batch_baseline:
+        context.log.warning("row counts compared with this batch's own median (operator override)")
+    yield _validate(hours, ARCHIVE, failures, batch_baseline)
 
 
 @dg.asset(
@@ -175,13 +191,21 @@ def live_snapshots(context: dg.AssetExecutionContext, blizzard: BlizzardApiResou
             f"The API serves only the current state; partition {hour:%Y-%m-%d %H:00} is in the past. "
             "Past hours come from the archive drop or are re-materialized from landing."
         )
+    # The state file remembers the Last-Modified time of each source, for If-Modified-Since requests.
     state = live.LastModifiedState(settings.state_dir / "live_last_modified.json")
     snapshots, outcome = live.fetch_current(blizzard.client(), settings.connected_realm_ids, state)
     result = landing.write_snapshots(snapshots, settings.landing_dir, settings.pipelines_dir, source_system=LIVE)
-    live.commit_state(state, snapshots)
     failed = {source: status for source, status in outcome.items() if status.startswith("failed")}
     if failed:
         context.log.warning(f"failed sources: {failed}")
+    # One or two unreachable sources must not block the others; more than that fails the check.
+    check = _validate(result.hours, LIVE, [f"{s}: {m}" for s, m in failed.items()] if len(failed) > 2 else [])
+    if check.passed:
+        live.commit_state(state, snapshots)
+    else:
+        # A rejected batch leaves no trace: removed from landing, and the state is not advanced, so a retry fetches
+        # and checks the same snapshots again instead of passing on an empty batch.
+        landing.discard_snapshots(snapshots, settings.landing_dir, settings.pipelines_dir, source_system=LIVE)
     yield dg.MaterializeResult(
         asset_key=LIVE_KEY,
         metadata={
@@ -191,8 +215,7 @@ def live_snapshots(context: dg.AssetExecutionContext, blizzard: BlizzardApiResou
             **{f"rows_{k}": v for k, v in result.rows.items()},
         },
     )
-    # One or two unreachable sources must not block the others; more than that fails the check.
-    yield _validate(result.hours, LIVE, [f"{s}: {m}" for s, m in failed.items()] if len(failed) > 2 else [])
+    yield check
 
 
 @dg.multi_asset(

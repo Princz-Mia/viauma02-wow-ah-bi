@@ -7,7 +7,7 @@
     -> removes the planted file; materialize the hour again to restore its landing files
 
 The planted file is a copy of a real archived snapshot of that realm and hour, 30 seconds newer (so it is a
-separate snapshot), with 70 % of the auctions missing (a truncated download) and duplicated auction ids.
+separate snapshot), with 90 % of the auctions missing (a truncated download) and duplicated auction ids.
 """
 
 import argparse
@@ -45,7 +45,7 @@ def inject(hour: datetime | None, realm_id: int) -> None:
     snapshot_ts = datetime.strptime(original.name[:16], "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)
     payload = json.loads(gzip.decompress(original.read_bytes()))
     auctions = payload["auctions"]
-    kept = auctions[: max(1, len(auctions) * 3 // 10)]
+    kept = auctions[: max(1, len(auctions) // 10)]
     payload["auctions"] = kept + kept[:50]  # truncated, and 50 duplicated auction ids
     corrupted_ts = snapshot_ts + timedelta(seconds=30)
     target = hour_dir / f"{corrupted_ts:%Y%m%dT%H%M%SZ}.json.gz"

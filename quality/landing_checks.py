@@ -1,8 +1,8 @@
 """GX check #1: blocking validation of landed snapshots before they reach the raw layer.
 
 Expectations per landing table (schema, non-null keys, value ranges, uniqueness of the grain) plus two batch
-rules on the snapshot registry: row count within ±50 % of the source's recent median (catches truncated or
-empty snapshots) and fetch delay (freshness).
+rules on the snapshot registry: row count between 20 % and three times the source's recent median (catches
+truncated or empty snapshots) and fetch delay (freshness).
 """
 
 from __future__ import annotations
@@ -16,7 +16,11 @@ import pandas as pd
 import pyarrow as pa
 
 TIME_LEFT = ["SHORT", "MEDIUM", "LONG", "VERY_LONG"]
-ROW_COUNT_RATIO = (0.5, 1.5)
+# Real markets move a lot: Tarren Mill grew from 51,000 to 238,000 listings between 2 and 9 December 2026 and fell
+# back to 93,000 overnight on 10 December (a flood of bot listings, then its removal). The band therefore only
+# rejects what no market does in an hour: a nearly empty snapshot (below 20 %) or an absurd inflation. Duplicated
+# rows are caught by the uniqueness expectation.
+ROW_COUNT_RATIO = (0.2, 3.0)
 MAX_FETCH_DELAY_MINUTES = 180
 # Token price plausibility in copper: 10,000 to 10,000,000 gold.
 TOKEN_PRICE_RANGE = (10_000 * 10_000, 10_000_000 * 10_000)
@@ -81,7 +85,11 @@ class HourValidation:
 
 
 class LandingValidator:
-    """Runs the suites with an ephemeral GX context (one per Dagster run)."""
+    """Runs the suites with an ephemeral GX context (one per Dagster run).
+
+    Ephemeral: the suites are defined in code and nothing is written to a GX project folder; the results go to
+    Dagster as asset check metadata instead.
+    """
 
     def __init__(self, connected_realm_ids: tuple[int, ...]) -> None:
         self._context = gx.get_context(mode="ephemeral")
@@ -102,6 +110,7 @@ class LandingValidator:
         """`reference_row_counts`: recent median row count per source (missing source → ratio 1)."""
         result = HourValidation(hour=hour, success=True)
         for table, data in tables.items():
+            # GX validates data frames through its pandas data source.
             frame = data.to_pandas()
             if table == "snapshots":
                 frame = _with_batch_columns(frame, reference_row_counts)
