@@ -18,6 +18,7 @@ dependencies = [
     "pyarrow",
     "requests",
     "pyyaml",
+    "duckdb>=2.0.1",
 ]
 
 [dependency-groups]
