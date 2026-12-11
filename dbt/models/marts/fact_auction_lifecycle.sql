@@ -1,7 +1,7 @@
 {#-
     Accumulating snapshot: one row per connected-realm auction with its milestones (first seen, last seen,
     closed) and the inferred outcome (see int_auction_lifecycle for the rules and their bias).
-    Incremental: auctions seen in the last 72 hours are replaced each run.
+    Incremental: lifecycle rows that changed since its last run are replaced.
 -#}
 {{
     config(

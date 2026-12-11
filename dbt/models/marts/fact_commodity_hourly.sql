@@ -1,6 +1,7 @@
 {#-
     Periodic snapshot: commodity item × hour (region-wide market), with the change in listed quantity against
-    the previous captured hour. Incremental: last 3 hours recomputed (plus one hour of look-back for the lag).
+    the previous captured hour. Incremental: recomputes the hours whose statistics changed since its last run
+    (plus one hour of look-back for the lag).
 -#}
 {{
     config(

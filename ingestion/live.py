@@ -55,10 +55,13 @@ def fetch_current(
         if response.not_modified or response.body is None:
             outcome[source] = "unchanged"
             continue
+        # The snapshot time is when Blizzard built the snapshot (Last-Modified), not when we fetched it; the
+        # same snapshot fetched twice therefore gets the same id.
         snapshot_ts = token_snapshot_ts(response.body) if source == TOKEN else response.last_modified
         if snapshot_ts is None:
             outcome[source] = "failed: response without Last-Modified"
             continue
+        # Different API nodes can still serve the previous snapshot for a few minutes after a refresh.
         previous = state.get(source)
         if previous is not None and snapshot_ts <= previous:
             outcome[source] = "unchanged"

@@ -52,6 +52,7 @@ select
     t.calendar_date,
     t.token_price_gold,
     r.token_price_eur,
+    -- e.g. 479,200 gold for a 20 EUR token: 23,960 gold per EUR, 0.042 EUR (≈ 15.4 HUF) per 1,000 gold
     t.token_price_gold / r.token_price_eur as gold_per_eur,
     1000 * r.token_price_eur / t.token_price_gold as eur_per_1000_gold,
     1000 * r.token_price_eur / t.token_price_gold * fx.eur_huf as huf_per_1000_gold,

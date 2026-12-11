@@ -27,7 +27,8 @@
 
     Incremental: each run recomputes every auction seen in the last `lifecycle_window_hours` (default 72 h,
     longer than the 48 h maximum listing duration) and replaces their rows; the earliest sighting is kept from
-    the existing row. Re-running is idempotent. Late data older than the window needs --full-refresh.
+    the existing row. Snapshots that arrive late (archive pulls) move the window back to 48 h before the oldest
+    of them (macros/incremental_windows.sql). Re-running is idempotent.
 -#}
 {{
     config(
@@ -70,6 +71,8 @@ observations as (
 ),
 
 sightings as (
+    -- One row per auction. array_agg(... order by snapshot_ts desc)[1] is the value at the last sighting,
+    -- [2] the one at the sighting before it (needed for the MEDIUM rule).
     select
         connected_realm_id,
         auction_id,
@@ -134,6 +137,7 @@ keyed as (
 ),
 
 closed as (
+    -- The next snapshot of the realm after the last sighting is when the auction was found missing (closed).
     select
         m.*,
         rs.next_snapshot_ts as closed_ts,
@@ -150,6 +154,8 @@ closed as (
 ),
 
 classified as (
+    -- (a) cheaper listings of the same variant both before and after it vanished: a buyer would have taken one
+    -- of those first, so this auction was more likely cancelled than bought.
     select
         c.*,
         coalesce(c.unit_buyout_gold > at_last.min_unit_buyout_gold

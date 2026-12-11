@@ -70,6 +70,7 @@ def raw_retention(context: dg.AssetExecutionContext, config: RetentionConfig) ->
     )
     conn = psycopg2.connect(settings.pg_url("loader"))
     try:
+        # Dropping a whole day partition is instant and frees the disk at once; a DELETE of ~25 M rows would not.
         dropped = raw.drop_partitions_before(conn, cutoff)
         with conn.cursor() as cur:
             for table in ("snapshots", "token_price"):

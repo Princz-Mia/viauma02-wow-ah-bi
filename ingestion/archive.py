@@ -117,6 +117,7 @@ def load_registry(drop_dir: Path) -> dict[str, RegistryEntry]:
 
 def read_snapshot(archive_file: ArchiveFile, registry: dict[str, RegistryEntry]) -> Snapshot:
     compressed = archive_file.path.read_bytes()
+    # The collector stored a SHA-256 of every file; a mismatch means a damaged copy, which must not be loaded.
     entry = registry.get(archive_file.relative_path)
     sha256 = hashlib.sha256(compressed).hexdigest()
     if entry and entry.sha256 and entry.sha256 != sha256:

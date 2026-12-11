@@ -98,6 +98,7 @@ def items_to_fetch(pg_url: str, lookback_days: int, refresh_days: int, limit: in
                 if has_items
                 else "SELECT NULL::integer WHERE false"
             )
+            # Incremental lookup: only ids seen on the auction house lately and not fetched (recently) yet.
             cur.execute(
                 f"""
                 SELECT item_id FROM (
@@ -160,6 +161,7 @@ def blizzard_static_source(
                 return None  # not recorded, so the next run tries this item again
             return item_row(item_id, item, media, _now())
 
+        # Requests are I/O-bound; eight threads share the client's throttle, so the rate limit still holds.
         with ThreadPoolExecutor(max_workers=workers) as pool:
             batch = []
             for row in pool.map(fetch, item_ids):

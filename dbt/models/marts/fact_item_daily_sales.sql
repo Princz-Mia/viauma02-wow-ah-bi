@@ -1,7 +1,8 @@
 {#-
     Aggregate from the lifecycle: realm × item variant × day of closing. Estimated sales are auctions closed as
     likely_sold; sell-through = sold / (sold + expired). Ambiguous closings (missed snapshots, unresolved
-    MEDIUM) and likely cancellations are counted separately and excluded from both. Incremental: last 3 closing days recomputed.
+    MEDIUM) and likely cancellations are counted separately and excluded from both. Incremental: recomputes
+    every closing day with lifecycle rows changed since its last run.
 -#}
 {{
     config(

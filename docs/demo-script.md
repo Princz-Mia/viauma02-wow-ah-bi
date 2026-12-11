@@ -21,7 +21,9 @@ events and the token's shop price; the archive drop of an earlier collection.
 - **Asset graph**: landing → raw → staging → intermediate → marts → analytics → ops.
 - **Partitions**: `landing/archive_snapshots` shows ~470 hourly partitions since 2026-11-07.
 - **Automation**: live schedule (:35 / :55), archive drop sensor (24-hour runs), hourly transform, daily FX and
-  retention. Materialize the current hour of `live_ingest` live.
+  retention, stuck-run sensor (frees the queue after a sleep). Materialize the current hour of `live_ingest` live.
+- *(optional)* The data lake without the warehouse: `uv run python scripts/explore_landing.py item 222853`
+  (DuckDB on the landing Parquet: one item's asking prices on all eight realms).
 
 ## 3. Data quality (3 min)
 

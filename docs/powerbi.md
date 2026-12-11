@@ -18,6 +18,11 @@ With these on, Power BI builds a hidden date table for every date column and com
 all tables after the load ("Detecting relationships…"), which can take hours on millions of rows.
 The relationships are created by hand in step 4; `marts dim_date` is the only date table.
 
+Also switch off **CURRENT FILE → Data Load → Parallel loading of tables** (*Enable parallel loading of
+tables*). With parallel loading the PostgreSQL connector opens several connections at once and the refresh
+fails with an authentication (SCRAM) error, followed by "Load was cancelled by an error in loading a previous
+table" on the other tables.
+
 If a load hangs on "Detecting relationships…": Close; if Power BI does not respond, end
 *Power BI Desktop* in Task Manager and start a new file with the options above.
 
@@ -83,8 +88,16 @@ Realm facts are filtered by item through `marts dim_item_variant` only (it carri
 subclass and name); `marts dim_item` serves the commodity market. Do not relate `marts dim_item` to the realm facts or
 to `marts dim_item_variant`: that would create ambiguous filter paths.
 
-Hierarchies: `marts dim_item_variant` **Item hierarchy** = `item_class` → `item_subclass` → `item_name` →
-`variant_label`; `marts dim_item` **Commodity hierarchy** = `item_class` → `item_subclass` → `item_name`.
+Hierarchies (right-click `item_class` → Create hierarchy, then add the levels): `marts dim_item_variant`
+`item_class Hierarchy` = `item_class` → `item_subclass` → `item_name` → `variant_label`; `marts dim_item`
+`item_class Hierarchy` = `item_class` → `item_subclass` → `item_name`.
+
+Calculated column for the heatmap rows (select `analytics agg_market_timing` → New column); the number prefix
+keeps the weekdays in order:
+
+```DAX
+Weekday = SWITCH ( [iso_weekday], 1, "1 Hétfő", 2, "2 Kedd", 3, "3 Szerda", 4, "4 Csütörtök", 5, "5 Péntek", 6, "6 Szombat", 7, "7 Vasárnap" )
+```
 
 ## 5. Measures (DAX)
 
@@ -249,33 +262,52 @@ holds one row per variant and sell realm: the cheapest realm to buy from.
 
 ## 6. Pages
 
-1. **Market Overview** (KPI dashboard) — cards: Token Price (gold), HUF per 1000 Gold, Est. Turnover
-   (gold), Active Listings (avg/day), Data Freshness (h). Line chart: Est. Turnover (gold) and Turnover 7d MA by
-   `calendar_date`; table with DoD % / WoW % (totals off). Slicers: `'marts dim_realm'[realm_name]` (dropdown),
-   `'marts dim_date'[calendar_date]` (between; from the first full day, 2026-11-08, to yesterday — the first and
-   the current day are partial).
-2. **Item Explorer** — matrix with the item hierarchy (drill-down class → subclass → item → variant) and
-   Est. Units Sold, Sell-Through %, Median Ask Price. Combo chart by date: columns Est. Units Sold, lines
-   Min Buyout and Median Ask Price. Clicking an item cross-filters the page. Drill-through page
-   **Item Detail** (drill-through field `item_name`): realms side by side (clustered bar of Median Ask
-   Price and Sell-Through % by realm), Avg Hours to Sell.
-3. **Cross-Realm Arbitrage** — table: variant_label, Buy Realm, Sell Realm, buy_price_gold,
-   sell_price_gold, Net Arbitrage Margin, Net Arbitrage Margin HUF, liquidity, Expected Days to Sell,
-   Arbitrage Score (conditional formatting: data bars on margin, color scale on score), sorted by score.
-   Matrix: rows `'Buy Realm'[realm_name]`, columns `'Sell Realm'[realm_name]`, values Visible Opportunities
-   (drill-down to items). Slicer `as_of_date` (latest by default), the three what-if sliders, filter
-   `passes_filters = true` (toggle via bookmark "All candidates" / "Filtered").
-4. **Market Timing** — matrix heatmap from `analytics agg_market_timing`: rows `iso_weekday`, columns `hour_key`
-   (label `'marts dim_time_of_day'[hour_label]`), values average `relative_price_index` (background color scale:
-   green low = buy, red high = sell); second matrix with `avg_units_sold`. Slicer `market`. Line chart from
-   `analytics agg_reset_effect`: `relative_price_index` by `hours_since_reset`.
-5. **Data Health** — stacked column of live / archive / missing hours by `coverage_date`
-   (`ops ops_source_coverage_daily`), Coverage % card, table of `ops quality_results` (tool, check, passed) with
-   Checks Failed card, table of recent `ops pipeline_runs`.
+Six pages; titles and text boxes are in Hungarian, field names stay as in the model.
 
-Bookmarks: "Filtered" / "All candidates" on the arbitrage page; a "Reset filters" bookmark on each page;
-navigation buttons between pages.
+1. **Market Overview** (KPI dashboard) — cards: Token Price (gold), HUF per 1000 Gold, Est. Turnover
+   (gold), Active Listings, Data Freshness (h). Line chart: Est. Turnover (gold) and Turnover 7d MA by
+   `calendar_date`; table with Est. Turnover (gold), Turnover DoD % and Turnover WoW % by day (totals off).
+   Slicers: `'marts dim_realm'[realm_name]` (dropdown), `'marts dim_date'[calendar_date]` (between; from the
+   first full day, 2026-11-08, to yesterday — the first and the current day are partial).
+2. **Item Explorer** — matrix with the item hierarchy of `marts dim_item_variant` (drill-down class → subclass →
+   item → variant) and Est. Units Sold, Sell-Through %, Median Ask Price, Est. Turnover (gold). Combo chart by
+   date: columns Est. Units Sold, lines Min Buyout and Median Ask Price. Clicking a row cross-filters the chart.
+   Slicers: realm, date range. Right-click an item → Drill through → **Item Detail**.
+3. **Item Detail** (drill-through page, field `'marts dim_item_variant'[item_name]`) — cards Est. Units Sold,
+   Sell-Through %, Avg Hours to Sell; clustered bars of Median Ask Price and Sell-Through % by realm (the realms
+   side by side); realm and date slicers; back button (top left).
+4. **Cross-Realm Arbitrage** — ranked table: variant_label, `'Buy Realm'[realm_name]`, `'Sell Realm'[realm_name]`,
+   buy_price_gold, sell_price_gold, Net Arbitrage Margin, Net Arbitrage Margin HUF, liquidity_units_per_day,
+   Expected Days to Sell, Arbitrage Score (data bars on the margin, color scale on the score), sorted by
+   Arbitrage Score; visual filter `Opportunity Visible = 1`. Matrix: rows `'Buy Realm'[realm_name]`, columns
+   `'Sell Realm'[realm_name]`, value Visible Opportunities, with a drill-down level `variant_label` on the rows.
+   Slicers: `as_of_date` (single day, the latest), the three what-if dropdowns (Min Margin, Min Liquidity,
+   Budget).
+   Two bookmarks switch between two copies of the ranked table (Selection pane: one visible at a time):
+   **Javasolt lehetőségek** shows the copy with the extra filter `passes_filters = true` (the default
+   thresholds of the model), **Minden jelölt** the copy without it. A bookmark navigator shows them as buttons
+   (Ctrl+click in Desktop, plain click in the published report). Leave the three what-if slicers without
+   visual filters, otherwise their values disappear.
+5. **Market Timing** — matrix heatmap from `analytics agg_market_timing`: rows `Weekday`, columns
+   `'marts dim_time_of_day'[hour_label]` (CET), values average `relative_price_index` (background color scale:
+   green low = buy, red high = sell); second matrix with average `avg_units_sold`. Slicer `market` (single
+   select; Commodities (EU) or a realm). Line chart from `analytics agg_reset_effect`: `relative_price_index` by
+   `hours_since_reset` (the week after the Wednesday 05:00 CET reset).
+6. **Data Health** — stacked column of live / archive / missing hours by `coverage_date`
+   (`ops ops_source_coverage_daily`), Coverage %, Data Freshness (h) and Checks Failed cards, table of
+   `ops quality_results` (tool, asset, check, passed with Check Status Color as background, evaluated_at), table
+   of recent `ops pipeline_runs` (job, status, start, duration).
+
+Patch days: no patch was released during the collection period (the last one, 12.1.5, was on 2026-10-14), so the
+report shows the weekly reset effect only; `marts dim_date` already carries `is_patch_day` and `event_names`
+for later periods.
 
 ## 7. Refresh
 
 Home → Refresh. Before a demo: make sure Docker is running and the last transform run in Dagster succeeded.
+If the refresh fails, scroll the Refresh dialog to the first table with a real error message; the
+"Load was cancelled by an error in loading a previous table" lines only follow from it. The usual causes:
+parallel loading switched on (see step 1), or a transform run is just replacing a table (wait for it, then
+refresh again).
+
+Saving: work in the Power BI project (`wow-ah-bi.pbip`); for submission use File → Save as → `wow-ah-bi.pbix`.

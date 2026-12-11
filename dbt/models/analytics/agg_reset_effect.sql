@@ -4,6 +4,7 @@
     over liquid commodities (≥ 20 listings); ratios outside 0.5–2 are discarded as outliers. Only (nearly)
     complete WoW weeks are used.
 -#}
+{#- date_trunc('week') snaps to Monday 00:00; shifting by 2 days + 4 hours moves that to Wednesday 04:00. -#}
 {% set offset_hours = 2 * 24 + var('weekly_reset_hour_utc') %}
 
 with hourly as (

@@ -18,11 +18,14 @@ COMMODITIES = "commodities"
 TOKEN = "token"
 REALM_PREFIX = "connected-realm-"
 
+# Who fetched a snapshot: this project's own collector (live) or the earlier external collection (archive).
 LIVE = "live"
 ARCHIVE = "archive"
 
 TIMESTAMP = pa.timestamp("us", tz="UTC")
 
+# Fixed Arrow schemas: dlt loads Arrow tables as they are (no row-by-row type inference), and live and archive
+# snapshots always land with exactly the same columns and types.
 REALM_AUCTIONS_SCHEMA = pa.schema(
     [
         ("snapshot_id", pa.string()),
@@ -144,6 +147,7 @@ def _json_or_none(value: object) -> str | None:
 
 
 def _realm_table(snapshot: Snapshot, payload: dict) -> pa.Table:
+    # Building whole columns at once is several times faster than one dict per auction (up to ~100,000 per realm).
     auctions = payload.get("auctions") or []
     items = [a.get("item") or {} for a in auctions]
     n = len(auctions)

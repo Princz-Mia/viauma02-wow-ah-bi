@@ -1,7 +1,8 @@
 {#-
     Listing statistics per connected realm × item variant × hour, from the latest snapshot of each realm-hour.
     Realm listings have quantity 1, so plain percentiles equal quantity-weighted ones.
-    Incremental: recomputes the last `listing_window_hours` (default 3) hours each run; idempotent.
+    Incremental: recomputes the last `listing_window_hours` (default 3) hours each run, plus any hour that
+    arrived late (macros/incremental_windows.sql); idempotent.
 -#}
 {{
     config(

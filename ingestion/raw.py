@@ -25,6 +25,7 @@ from ingestion.settings import PROJECT_ROOT
 from ingestion.snapshots import ARCHIVE, LIVE
 
 PARTITIONED_TABLES = ("realm_auctions", "commodity_auctions")
+# When both collectors captured the same snapshot, the copy fetched by this project's own pipeline is kept.
 SYSTEM_PRIORITY = {LIVE: 2, ARCHIVE: 1}
 DDL_DIR = PROJECT_ROOT / "sql" / "raw"
 
@@ -152,6 +153,7 @@ def load_hours(
         ensure_daily_partitions(conn, {hour.replace(hour=0) for hour in hours})
         loaded = _loaded(conn, start, end)
         keep = select_snapshots(landing_dir, hours, loaded, force, result)
+        # A snapshot loaded earlier from the archive and now available live: its archive rows go first.
         replace = [snapshot_id for snapshot_id in keep if snapshot_id in loaded]
         if replace:
             _delete_snapshots(conn, replace, start, end)
@@ -172,10 +174,12 @@ def load_hours(
             resources.append(resource)
     pipeline = dlt.pipeline(
         pipeline_name="raw_snapshots",
+        # The tables come from sql/raw (partitioned, with our own indexes); dlt must not add unique indexes.
         destination=postgres(credentials=pg_url, create_indexes=False),
         dataset_name="raw",
         pipelines_dir=str(pipelines_dir),
     )
+    # CSV files are loaded with PostgreSQL COPY, the fastest bulk path (about 1.2 M rows per snapshot hour).
     info = pipeline.run(resources, loader_file_format="csv")
     info.raise_on_failed_jobs()
     for name, count in (pipeline.last_trace.last_normalize_info.row_counts or {}).items():

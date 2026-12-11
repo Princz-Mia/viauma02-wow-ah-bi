@@ -49,7 +49,7 @@
 {% macro changed_start_literal(upstream, time_expr, cast='timestamptz') -%}
     {%- if is_incremental() -%}
         {%- set sql -%}
-            -- "+ 0" style expression keeps the planner on the loaded_through index instead of a min() scan
+            -- loaded_through is indexed in every incremental model, so finding the unprocessed rows is cheap
             select min(({{ time_expr }})::{{ cast }})::text
             from {{ upstream }} u
             where u.loaded_through > (select coalesce(max(loaded_through), 0) from {{ this }})

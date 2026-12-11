@@ -35,6 +35,7 @@ the loader on its first run (`sql/raw/`).
 | Schedule, hourly at :05 | `static_ingest` | Realms, item classes and up to 6,000 new or stale items |
 | Schedule, hourly at :15 | `transform` | `dbt build` (seeds, item snapshot, models, tests), GX check #2 on the marts, pipeline health → `ops` |
 | Schedule, daily 03:30 UTC | `maintenance` | Drops raw partitions, landing hours and archive files older than 30 days; VACUUM / ANALYZE |
+| Sensor `stuck_run_sensor`, every 10 min | – | Marks runs failed that have logged nothing for 60 minutes (their worker died in a sleep or restart), so queued runs can start |
 
 Live and archive runs never overlap (tag `wow/writes`); live runs have priority in the queue.
 The laptop does not have to stay on: when it is off, the archive drop fills the gap on the next pull.
@@ -65,6 +66,22 @@ Snapshots per source and system in raw:
 docker compose exec postgres psql -U postgres -d wow_ah_bi -c "SELECT source_system, count(*), min(snapshot_ts), max(snapshot_ts) FROM raw.snapshots GROUP BY 1"
 ```
 
+## Ad-hoc questions on the landing zone
+
+DuckDB reads the landing Parquet files directly, without the warehouse (results as Polars data frames):
+
+```powershell
+uv run python scripts/explore_landing.py coverage --days 3
+```
+
+```powershell
+uv run python scripts/explore_landing.py item 222853
+```
+
+```powershell
+uv run python scripts/explore_landing.py sql "select source_system, count(*) from snapshots group by 1"
+```
+
 ## Re-process an hour
 
 Landing and raw are idempotent. In the Dagster UI, select the asset and the partition (or range) and
@@ -80,8 +97,9 @@ docker compose restart dagster-code
 ```
 
 Restart only when no run is in progress (check the Runs page): runs execute inside `dagster-code`, and an
-interrupted run stays in `STARTED` and blocks the snapshot queue. If that happens, terminate it in the UI
-("Mark as canceled") and materialize its partitions again. Dependency changes need
+interrupted run stays in `STARTED` and blocks the queue of its group. `stuck_run_sensor` marks such a run
+failed after 60 minutes without events; to free the queue sooner, terminate it in the UI ("Mark as canceled").
+Then materialize its partitions again (the hourly transform catches up by itself). Dependency changes need
 `docker compose up -d --build`.
 
 ## Rebuild the transformations from scratch
@@ -114,6 +132,15 @@ cd dbt; uv run dbt test; cd ..
 dbt tests include a unit test of the auction lifecycle rules (`test_type:unit`). `uv run pytest` also runs
 the end-to-end integration test (archive files → landing → raw → `dbt build`) in a throwaway database
 `wow_ah_bi_it`; it is skipped when PostgreSQL is not running (`-m "not integration"` skips it explicitly).
+
+## Accept a real change in row counts
+
+GX check #1 rejects a snapshot whose row count is below 20 % or above three times the source's recent median.
+When a market really changes that much (on 9 December 2026 Tarren Mill lost 83 % of its listings at the weekly
+maintenance), inspect the failed run's `failed_hours` metadata, then launch the same partition range of
+`archive_ingest` again with the run tag `wow/row_count_baseline` = `batch` (Launchpad → Edit tags). The batch is
+then compared with its own median; every other expectation still applies, and the check metadata records the
+override.
 
 ## Data-quality demo
 

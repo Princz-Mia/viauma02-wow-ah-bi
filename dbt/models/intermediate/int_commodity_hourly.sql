@@ -1,7 +1,8 @@
 {#-
     Region-wide commodity statistics per item × hour, from the latest commodity snapshot of each hour.
     Percentiles are quantity-weighted: the price at which the cumulative listed quantity reaches p % of the total.
-    Incremental: recomputes the last `listing_window_hours` (default 3) hours each run; idempotent.
+    Incremental: recomputes the last `listing_window_hours` (default 3) hours each run, plus any hour that
+    arrived late (macros/incremental_windows.sql); idempotent.
 -#}
 {{
     config(
@@ -32,6 +33,8 @@ listings as (
         c.item_id,
         c.quantity,
         c.unit_price_gold,
+        -- Running total of the quantity from the cheapest listing up: the p-th percentile is the first price
+        -- at which this reaches p % of the item's listed quantity.
         sum(c.quantity) over (
             partition by date_trunc('hour', c.snapshot_ts), c.item_id
             order by c.unit_price_gold, c.auction_id

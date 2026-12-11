@@ -12,7 +12,11 @@ PostgreSQL database `wow_ah_bi`, one schema per layer. Power BI reads only `mart
 | Snapshots | `snapshots` | dbt snapshot | SCD Type 2 history of items |
 | Marts | `marts` | dbt | Galaxy schema: conformed dimensions and facts |
 | Analytics | `analytics` | dbt | Gold value, arbitrage, market timing |
-| Ops | `ops` | dbt views | Snapshot coverage (live / archive / missing) |
+| Ops | `ops` | dbt views, Dagster | Snapshot coverage (live / archive / missing); `pipeline_runs` and `quality_results` written by the `ops/pipeline_health` asset |
+
+Retention: the Blizzard API terms allow keeping raw API data for at most 30 days, so the daily maintenance job
+removes landing hours, raw partitions and archive files older than that. Everything derived from them
+(intermediate, marts, analytics) is kept.
 
 ## Galaxy schema
 
@@ -68,6 +72,33 @@ erDiagram
 | `fact_fx_rate` | periodic snapshot | day × currency |
 | `fact_gold_value_daily` | derived | day |
 | `fact_arbitrage_opportunity` | derived snapshot | as-of day × item variant × buy realm × sell realm |
+
+### Report views
+
+Power BI loads slim views instead of the large facts: only the columns the report uses and integer keys.
+
+| View | Built on | Rows kept |
+|---|---|---|
+| `marts.rpt_listing_daily` | `fact_listing_daily` | variants that sold at least once |
+| `marts.rpt_item_daily_sales` | `fact_item_daily_sales` | all |
+| `marts.rpt_commodity_daily` | `fact_commodity_hourly` | aggregated to item × day |
+| `analytics.rpt_arbitrage` | `fact_arbitrage_opportunity` | last 14 days, cheapest buy realm per route, real sale price, ≥ 3 sales in 7 days |
+
+### Analytics aggregates
+
+| Table | Grain | Content |
+|---|---|---|
+| `agg_market_timing` | market × ISO weekday × hour (UTC) | price index against the item's centred 24-hour mean, sales per hour |
+| `agg_reset_effect` | hours since the weekly reset (0–167) | commodity price index against the WoW-week median |
+
+### Ops tables (Data Health page)
+
+| Table | Grain | Written by |
+|---|---|---|
+| `ops_snapshot_coverage` | hour × source | dbt view: live / archive / missing |
+| `ops_source_coverage_daily` | day × source | dbt view: hours per status, coverage % |
+| `pipeline_runs` | Dagster run | `ops/pipeline_health` after each transform |
+| `quality_results` | asset check (GX check or dbt test) | `ops/pipeline_health`, latest result per check |
 
 ## Auction lifecycle inference
 

@@ -29,6 +29,8 @@ class ApiResponse:
 
 
 def _session() -> requests.Session:
+    # 429 (rate limited) and 5xx are temporary on Blizzard's side: retry with 2, 4, 8, 16 s pauses, or as long
+    # as the Retry-After header asks. Other 4xx errors are real errors and are raised at once.
     retry = Retry(
         total=4,
         backoff_factor=2,
@@ -81,6 +83,8 @@ class BlizzardClient:
         return self._token
 
     def _throttle(self) -> None:
+        # Blizzard allows 100 requests/s and 36,000/hour per client. The hourly snapshot run needs only ten
+        # requests; the limit matters for the static item lookups, which run in several threads (hence the lock).
         with self._lock:
             wait = self._last_request + self._min_interval - time.monotonic()
             if wait > 0:
@@ -95,10 +99,12 @@ class BlizzardClient:
         params: dict[str, str] | None = None,
     ) -> ApiResponse:
         url = self.base_url + path
+        # One locale keeps item names in a single language (otherwise every name comes in ~10 languages).
         query = {"locale": "en_GB", **(params or {})}
         for attempt in (1, 2):
             headers = {
                 "Authorization": f"Bearer {self._access_token(force=attempt == 2)}",
+                # dynamic-eu: data that changes (auctions, token, realms); static-eu: game data (items, classes)
                 "Battlenet-Namespace": namespace,
             }
             if if_modified_since is not None:
@@ -109,6 +115,7 @@ class BlizzardClient:
                 continue  # expired or revoked token: fetch a new one once
             break
         fetched_at = datetime.now(UTC)
+        # 304 Not Modified: the snapshot has not changed since If-Modified-Since, so there is no body to store.
         if response.status_code == 304:
             return ApiResponse(304, None, if_modified_since, fetched_at, url)
         response.raise_for_status()

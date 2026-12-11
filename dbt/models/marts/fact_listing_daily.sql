@@ -1,6 +1,7 @@
 {#-
     Periodic snapshot, daily: realm × item variant × day. Aggregates the hourly listing statistics (supply and
-    asking prices) and counts new listings from the lifecycle. Incremental: last 2 days recomputed each run.
+    asking prices) and counts new listings from the lifecycle. Incremental: recomputes every day touched by
+    hourly rows that changed since its last run.
 -#}
 {{
     config(

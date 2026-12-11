@@ -21,6 +21,7 @@ base as (
     select
         calendar_date,
         extract(isodow from calendar_date)::int as iso_weekday,
+        -- Step back to the latest Wednesday (ISO day 3) on or before the date.
         calendar_date - ((extract(isodow from calendar_date)::int - {{ var('weekly_reset_dow') }} + 7) % 7)
             as wow_week_start
     from days

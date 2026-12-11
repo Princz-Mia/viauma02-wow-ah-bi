@@ -102,6 +102,7 @@ transform_hourly_schedule = dg.ScheduleDefinition(
 def live_hourly_schedule(context: dg.ScheduleEvaluationContext):
     tick = context.scheduled_execution_time.astimezone(UTC)
     key = hour_partition_key(tick.replace(minute=0, second=0, microsecond=0))
+    # The run key makes each tick unique: the daemon never launches the same tick twice (e.g. after a restart).
     return dg.RunRequest(run_key=f"{key}@{tick:%M}", partition_key=key)
 
 
@@ -128,9 +129,11 @@ def archive_drop_sensor(context: dg.SensorEvaluationContext):
         yield dg.SkipReason("archive runs still queued or running")
         return
     settings = get_settings()
+    # pull_archive.py holds this lock while it moves files in; reading then could land half an hour folder.
     if (settings.archive_drop_dir / "_pull.lock").exists():
         yield dg.SkipReason("an archive pull is copying files into the drop folder")
         return
+    # The newest hour may still be written by the collector; it is picked up on a later tick.
     cutoff = datetime.now(UTC) - timedelta(hours=1)
     valid = set(SNAPSHOT_HOURS.get_partition_keys())
     done = context.instance.get_materialized_partitions(ARCHIVE_KEY)

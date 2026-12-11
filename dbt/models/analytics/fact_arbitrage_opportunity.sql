@@ -28,6 +28,7 @@
 {% set liquidity_cap = var('arbitrage_liquidity_cap', 5) %}
 
 with as_of_days as (
+    -- The sell side needs 7 days of sales history, so the first week of data gives no as-of days.
     select distinct listing_date as as_of_date
     from {{ ref('fact_listing_daily') }}
     where listing_date >= (select min(listing_date) + 7 from {{ ref('fact_listing_daily') }})
@@ -87,6 +88,7 @@ sale_prices_7d as (
 ),
 
 sell_side as (
+    -- What the item is worth on the sell realm: what it actually sold for there, not what sellers ask.
     select
         a.as_of_date,
         a.connected_realm_id,

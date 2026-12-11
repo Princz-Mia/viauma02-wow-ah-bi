@@ -28,9 +28,11 @@ orchestration with **Dagster**, reports in **Power BI**.
 | `quality/` | Great Expectations suites |
 | `sql/` | database init (roles, schemas) and raw tables |
 | `config/` | realm list |
-| `scripts/` | archive pull, run overview |
-| `tests/` | pytest unit tests with trimmed real snapshots |
-| `docs/` | runbook and design documentation |
+| `scripts/` | archive pull, run overview, DuckDB ad-hoc queries on the landing zone, demo helpers |
+| `dbt/` | dbt project: staging → intermediate → marts / analytics / ops, item snapshot (SCD2), seeds, tests |
+| `powerbi/` | Power BI report (`.pbix`) and Power BI project (`.pbip`) |
+| `tests/` | pytest unit tests with trimmed real snapshots, end-to-end integration test |
+| `docs/` | runbook, data model, Power BI guide, demo script, findings |
 
 ## Quick start
 

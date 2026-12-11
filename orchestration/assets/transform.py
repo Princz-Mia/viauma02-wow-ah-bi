@@ -28,6 +28,8 @@ _ensure_manifest()
 
 
 class LayerTranslator(DagsterDbtTranslator):
+    """Groups dbt nodes by their folder (staging, intermediate, marts, ...), so the asset graph shows the layers."""
+
     def get_group_name(self, dbt_resource_props: Mapping[str, Any]) -> str | None:
         fqn = dbt_resource_props.get("fqn", [])
         if dbt_resource_props.get("resource_type") == "seed":
@@ -37,6 +39,8 @@ class LayerTranslator(DagsterDbtTranslator):
 
 @dbt_assets(manifest=DBT_PROJECT.manifest_path, dagster_dbt_translator=LayerTranslator(), name="dbt_models")
 def dbt_models(context: dg.AssetExecutionContext, dbt: DbtCliResource):
+    # `build` runs seeds, the snapshot, models and their tests in dependency order; a failing test stops the
+    # models downstream of it, and every test shows up in Dagster as an asset check.
     yield from dbt.cli(["build"], context=context).stream()
 
 
